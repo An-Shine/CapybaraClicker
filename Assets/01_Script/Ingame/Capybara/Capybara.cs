@@ -1,17 +1,29 @@
 using UnityEngine;
 
-// 클릭으로 맞는 카피바라. 맞으면 데미지만큼 골드를 올린다.
+// 클릭으로 맞는 카피바라. 맞으면 대미지만큼 골드를 올리고, 붙어 있는 연출을 모두 재생한다.
+[RequireComponent(typeof(FeedbackContainer))]
 public class Capybara : MonoBehaviour
 {
-    public void Hit(double damage)
+    private FeedbackContainer _feedbackContainer;
+
+    private void Awake()
     {
-        // 데미지가 0 이하면 아무것도 하지 않는다.
-        if (damage <= 0)
+        // 같은 오브젝트의 연출 묶음을 찾아 둔다.
+        _feedbackContainer = GetComponent<FeedbackContainer>();
+    }
+
+    public void Hit(ClickInfo clickInfo)
+    {
+        // 대미지가 0 이하면 아무것도 하지 않는다.
+        if (clickInfo.Damage <= 0)
         {
             return;
         }
 
-        // 데미지만큼 골드를 올린다.
-        GameManager.Instance.AddGold(damage);
+        // 대미지만큼 골드를 올린다.
+        GameManager.Instance.AddGold(clickInfo.Damage);
+
+        // 받은 클릭 정보로 연출을 모두 재생한다.
+        _feedbackContainer.PlayAll(clickInfo);
     }
 }
