@@ -53,6 +53,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 신형 Input System만 쓴다 (Player Settings의 Active Input Handling이 Input System 전용). 누름은 `Pointer.current`로 받고 `Input.GetMouseButtonDown`은 쓰지 않는다.
 - 액션 파일은 `Assets/Settings/InputSystem_Actions.inputactions`다. EventSystem에는 `InputSystemUIInputModule`을 쓴다.
 
+## Git
+
+- 기능 개발은 별도 브랜치를 만들지 않고 main에서 바로 커밋한다.
+
 ## 코드 규칙
 
 Microsoft .NET 코딩 컨벤션을 따른다.
