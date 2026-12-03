@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\architecture-ingame-20261203-120000\\candidate.json",
+    "sha256": "d3db171f7af440d25a6f8a1b88ed859469b013798235a52f8327c59da1ef62ca",
+    "bytes": 4066
+  },
+  "artifact": {
+    "path": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\architecture-ingame-20261203-120000\\ingame-structure.html",
+    "sha256": "22c6a4782d956898776b3cc72f9951c187b2b3237d3f4346e500300d6a3119e8",
+    "bytes": 957273
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\architecture-ingame-20261203-120000\\ingame-structure.finalize.json",
+    "summaryReceipt": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\architecture-ingame-20261203-120000\\ingame-structure.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\architecture-ingame-20261203-120000\\ingame-structure.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "948c0b9439fe8debf6857dc1393ef3b835917af2",
+    "count": 10
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T04:32:18.488Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 14464,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
