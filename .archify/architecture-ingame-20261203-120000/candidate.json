@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "카피바라 클리커 인게임 구조: 클릭 → Hit() → 골드·연출",
+    "locale": "ko",
+    "output": ".archify/architecture-ingame-20261203-120000/ingame-structure.html",
+    "quality_profile": "showcase",
+    "repository": { "url": "https://github.com/An-Shine/CapybaraClicker.git", "provider": "github", "revision": "948c0b9439fe8debf6857dc1393ef3b835917af2" },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "external": { "label": "입력 (손·오리)" },
+        "backend": { "label": "게임 로직" },
+        "database": { "label": "게임 데이터" },
+        "frontend": { "label": "UI·연출" }
+      }
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "clicker", "type": "external", "label": "Clicker", "sublabel": "손 클릭 (ClickPower)", "sources": [{ "path": "Assets/01_Script/Ingame/Click/Clicker.cs", "line": 5, "end_line": 32 }] },
+    { "id": "auto", "type": "external", "label": "AutoClicker", "sublabel": "오리 자동 공격 (AutoPower)", "sources": [{ "path": "Assets/01_Script/Ingame/Click/AutoClicker.cs", "line": 4, "end_line": 37 }] },
+    { "id": "capybara", "type": "backend", "label": "Capybara.Hit()", "sublabel": "대미지 0 이하면 무시", "sources": [{ "path": "Assets/01_Script/Ingame/Capybara/Capybara.cs", "line": 5, "end_line": 28 }] },
+    { "id": "gm", "type": "database", "label": "GameManager", "sublabel": "골드 · OnGoldChanged", "sources": [{ "path": "Assets/01_Script/Ingame/Game/GameManager.cs", "line": 5, "end_line": 32 }] },
+    { "id": "ui", "type": "frontend", "label": "UI_Currency", "sublabel": "상단 골드 텍스트", "sources": [{ "path": "Assets/01_Script/UI/Currency/UI_Currency.cs", "line": 5, "end_line": 34 }] },
+    { "id": "container", "type": "backend", "label": "FeedbackContainer", "sublabel": "IFeedback 모아서 재생", "sources": [{ "path": "Assets/01_Script/Ingame/Feedback/FeedbackContainer.cs", "line": 4, "end_line": 21 }] },
+    { "id": "manualfx", "type": "frontend", "label": "손 클릭 전용 연출", "sublabel": "CameraShake · Effect", "sources": [{ "path": "Assets/01_Script/Ingame/Feedback/CameraShakeFeedback.cs", "line": 44, "end_line": 50 }, { "path": "Assets/01_Script/Ingame/Feedback/EffectFeedback.cs", "line": 18, "end_line": 24 }] },
+    { "id": "commonfx", "type": "frontend", "label": "공통 연출", "sublabel": "Flash · Scale · Sound · DamageFloater", "sources": [{ "path": "Assets/01_Script/Ingame/Feedback/FlashFeedback.cs", "line": 22, "end_line": 29 }, { "path": "Assets/01_Script/Ingame/Feedback/DamageFloaterFeedback.cs", "line": 22, "end_line": 38 }] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "clicker", "to": "capybara", "label": "호출 Hit(ClickInfo)", "variant": "emphasis" },
+    { "id": "c2", "from": "auto", "to": "capybara", "label": "호출 Hit(ClickInfo)", "variant": "emphasis" },
+    { "id": "c3", "from": "capybara", "to": "gm", "label": "호출 AddGold(대미지)" },
+    { "id": "c4", "from": "capybara", "to": "container", "label": "호출 PlayAll(ClickInfo)" },
+    { "id": "e1", "from": "ui", "to": "gm", "label": "구독 OnGoldChanged += Refresh", "variant": "dashed" },
+    { "id": "e2", "from": "gm", "to": "ui", "label": "이벤트 Invoke → Refresh()", "variant": "dashed" },
+    { "id": "c5", "from": "container", "to": "manualfx", "label": "호출 PlayFeedback (Manual만 반응)" },
+    { "id": "c6", "from": "container", "to": "commonfx", "label": "호출 PlayFeedback (항상)" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "범례", "items": ["실선 = 메서드 호출", "점선 = 이벤트 구독·통지", "굵은 선 = 클릭 진입"] },
+    { "dot": "amber", "title": "참고", "items": ["Clicker는 GameManager.ClickPower, AutoClicker는 AutoPower를 읽어 ClickInfo를 만든다", "FeedbackContainer는 Awake에서 GetComponentsInChildren<IFeedback>()로 연출을 모은다", "ClickType.Manual이 아니면 CameraShake·Effect는 건너뛴다"] }
+  ]
+}
