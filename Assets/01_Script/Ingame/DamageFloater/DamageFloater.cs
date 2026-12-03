@@ -23,6 +23,9 @@ public class DamageFloater : MonoBehaviour
 
     private Sequence _sequence;
 
+    // 연출이 끝났을 때 호출되는 이벤트. 풀이 구독해 이 플로터를 되돌려 받는다.
+    public event System.Action<DamageFloater> Finished;
+
     public void Show(ClickInfo clickInfo)
     {
         // 이전 Tween이 남아 있으면 끊는다.
@@ -49,8 +52,8 @@ public class DamageFloater : MonoBehaviour
         _sequence.Insert(0f, transform.DOMoveY(clickInfo.HitPosition.y + _riseDistance, _riseDuration).SetEase(Ease.Linear));
         _sequence.Insert(_fadeDelay, DOTween.ToAlpha(() => _damageText.color, value => _damageText.color = value, 0f, fadeDuration));
 
-        // 연출이 끝나면 오브젝트를 지운다.
-        _sequence.OnComplete(() => Destroy(gameObject));
+        // 연출이 끝나면 풀이 거둬 가도록 알린다.
+        _sequence.OnComplete(() => Finished?.Invoke(this));
     }
 
     private void OnDestroy()

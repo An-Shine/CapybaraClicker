@@ -4905,6 +4905,7 @@ GameObject:
   - component: {fileID: 7900065424776864945}
   - component: {fileID: 570832250925526149}
   - component: {fileID: 2181954967501733166}
+  - component: {fileID: 8723862363444228704}
   m_Layer: 0
   m_Name: HeartEffect
   m_TagString: Untagged
@@ -4938,7 +4939,7 @@ ParticleSystem:
   serializedVersion: 8
   lengthInSec: 0.7
   simulationSpeed: 1
-  stopAction: 2
+  stopAction: 3
   cullingMode: 3
   ringBufferMode: 0
   ringBufferLoopRange: {x: 0, y: 1}
@@ -9801,3 +9802,15 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &8723862363444228704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8680598818964007281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 695025ddadd4221439be8955c9e139ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PooledEffect

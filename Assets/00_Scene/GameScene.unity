@@ -1908,6 +1908,8 @@ MonoBehaviour:
   _damageFloaterPrefab: {fileID: 1463511893226561819, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
   _offsetX: 0.3
   _offsetY: 0.15
+  _defaultCapacity: 10
+  _maxSize: 30
 --- !u!114 &1931884423
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1920,7 +1922,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb2fb5382e84a3643b711c49a1d48254, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EffectFeedback
-  _effectPrefab: {fileID: 8680598818964007281, guid: 8a898e6b26513c1b213495ea704fd8b4, type: 3}
+  _effectPrefab: {fileID: 3386274869960466375, guid: 8a898e6b26513c1b213495ea704fd8b4, type: 3}
+  _defaultCapacity: 10
+  _maxSize: 30
 --- !u!1 &2015784759
 GameObject:
   m_ObjectHideFlags: 0
