@@ -2,7 +2,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-// 클릭 지점에 대미지 숫자를 띄워 올리고 흐리게 지운 뒤 스스로 사라지는 플로터.
+// 클릭 지점에 대미지 숫자를 띄워 올리고 흐리게 지운 뒤 스스로 사라지는 플로터
 public class DamageFloater : MonoBehaviour
 {
     [Header("참조")]
@@ -23,46 +23,46 @@ public class DamageFloater : MonoBehaviour
 
     private Sequence _sequence;
 
-    // 연출이 끝났을 때 호출되는 이벤트. 풀이 구독해 이 플로터를 되돌려 받는다.
+    // 연출이 끝났을 때 호출되는 이벤트, 풀이 구독해 이 플로터를 되돌려 받음
     public event System.Action<DamageFloater> Finished;
 
     public void Show(ClickInfo clickInfo)
     {
-        // 이전 Tween이 남아 있으면 끊는다.
+        // 이전 Tween이 남아 있으면 끊음
         KillSequence();
 
-        // 맞은 위치에 놓고 대미지를 "+숫자"로 적는다.
+        // 맞은 위치에 놓고 대미지를 "+숫자"로 적음
         transform.position = clickInfo.HitPosition;
         _damageText.text = "+" + clickInfo.Damage.ToFormattedString();
 
-        // 클릭 종류에 따라 색과 목표 크기를 고른다.
+        // 클릭 종류에 따라 색과 목표 크기를 고름
         bool isManual = clickInfo.ClickType == ClickType.Manual;
         Color color = isManual ? _manualColor : _autoColor;
         float targetScale = isManual ? _manualScale : _autoScale;
 
-        // 시작 상태(불투명, 작은 크기)로 맞춘다.
+        // 시작 상태(불투명, 작은 크기)로 맞춤
         color.a = 1f;
         _damageText.color = color;
         transform.localScale = Vector3.one * targetScale * _startScaleRatio;
 
-        // 튀어나옴, 위로 오름, 흐려짐을 한 Sequence에 같은 시작 시각 기준으로 넣는다.
+        // 튀어나옴, 위로 오름, 흐려짐을 한 Sequence에 같은 시작 시각 기준으로 넣음
         float fadeDuration = Mathf.Max(0f, _riseDuration - _fadeDelay);
         _sequence = DOTween.Sequence();
         _sequence.Append(transform.DOScale(targetScale, _popDuration).SetEase(Ease.OutBack));
         _sequence.Insert(0f, transform.DOMoveY(clickInfo.HitPosition.y + _riseDistance, _riseDuration).SetEase(Ease.Linear));
         _sequence.Insert(_fadeDelay, DOTween.ToAlpha(() => _damageText.color, value => _damageText.color = value, 0f, fadeDuration));
 
-        // 연출이 끝나면 풀이 거둬 가도록 알린다.
+        // 연출이 끝나면 풀이 거둬 가도록 알림
         _sequence.OnComplete(() => Finished?.Invoke(this));
     }
 
     private void OnDestroy()
     {
-        // 오브젝트가 먼저 사라지면 남은 Tween을 끊는다.
+        // 오브젝트가 먼저 사라지면 남은 Tween을 끊음
         KillSequence();
     }
 
-    // 진행 중인 Sequence를 끊고 비운다.
+    // 진행 중인 Sequence를 끊고 비움
     private void KillSequence()
     {
         if (_sequence != null && _sequence.IsActive())

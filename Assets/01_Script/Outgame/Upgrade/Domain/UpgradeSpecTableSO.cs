@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 업그레이드 기획 값 목록을 들고 있는 ScriptableObject.
+// 업그레이드 기획 값 목록을 들고 있는 ScriptableObject
 [CreateAssetMenu(fileName = "UpgradeSpecTable", menuName = "CapybaraClicker/Upgrade Spec Table")]
 public class UpgradeSpecTableSO : ScriptableObject
 {

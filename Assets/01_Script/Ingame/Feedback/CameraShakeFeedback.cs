@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-// 손으로 누를 때 메인 카메라를 짧게 흔드는 연출 컴포넌트.
+// 손으로 누를 때 메인 카메라를 짧게 흔드는 연출 컴포넌트
 public class CameraShakeFeedback : MonoBehaviour, IFeedback
 {
     [Header("흔들기 (DOShakePosition)")]
@@ -15,7 +15,7 @@ public class CameraShakeFeedback : MonoBehaviour, IFeedback
 
     private void Awake()
     {
-        // 이 씬의 메인 카메라를 한 번 찾는다.
+        // 이 씬의 메인 카메라를 한 번 찾음
         Camera mainCamera = Camera.main;
         if (mainCamera == null)
         {
@@ -23,43 +23,43 @@ public class CameraShakeFeedback : MonoBehaviour, IFeedback
             return;
         }
 
-        // 카메라 Transform과 원래 위치를 기억해 둔다.
+        // 카메라 Transform과 원래 위치를 기억해 둠
         _cameraTransform = mainCamera.transform;
         _originalPosition = _cameraTransform.localPosition;
     }
 
     private void OnDisable()
     {
-        // 카메라가 없으면 할 일이 없다.
+        // 카메라가 없으면 할 일이 없음
         if (_cameraTransform == null)
         {
             return;
         }
 
-        // 흔드는 도중에 꺼지면 카메라를 원래 자리로 돌려놓는다.
+        // 흔드는 도중에 꺼지면 카메라를 원래 자리로 돌려놓음
         _cameraTransform.DOKill();
         _cameraTransform.localPosition = _originalPosition;
     }
 
     public void PlayFeedback(ClickInfo clickInfo)
     {
-        // 손으로 누른 클릭이 아니면 흔들지 않는다.
+        // 손으로 누른 클릭이 아니면 흔들지 않음
         if (clickInfo.ClickType != ClickType.Manual)
         {
             return;
         }
 
-        // 카메라를 못 찾았으면 건너뛴다(오류는 Awake에서 이미 알렸다).
+        // 카메라를 못 찾았으면 건너뜀(오류는 Awake에서 이미 알렸음)
         if (_cameraTransform == null)
         {
             return;
         }
 
-        // 이전 흔들기를 끊고 원래 위치에서 다시 시작한다.
+        // 이전 흔들기를 끊고 원래 위치에서 다시 시작
         _cameraTransform.DOKill();
         _cameraTransform.localPosition = _originalPosition;
 
-        // 카메라를 흔든다.
+        // 카메라를 흔듦
         _cameraTransform.DOShakePosition(_shakeDuration, _shakeStrength, _shakeVibrato, _shakeRandomness);
     }
 }

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 업그레이드 한 줄의 기획 값. Inspector에서 넣고 코드에서는 읽기만 한다.
+// 업그레이드 한 줄의 기획 값, Inspector에서 넣고 코드에서는 읽기만 함
 [Serializable]
 public class UpgradeSpec
 {
@@ -17,12 +17,12 @@ public class UpgradeSpec
     public UpgradeType Type => _type;
     public string Name => _name;
 
-    // 설명 형식. 효과 값 자리는 {0}으로 적는다.
+    // 설명 형식, 효과 값 자리는 {0}으로 적음
     public string DescriptionFormat => _descriptionFormat;
     public CurrencyType CostCurrencyType => _costCurrencyType;
     public double BaseCost => _baseCost;
 
-    // 레벨이 오를 때마다 비용에 곱해지는 배율.
+    // 레벨이 오를 때마다 비용에 곱해지는 배율
     public double CostGrowthRate => _costGrowthRate;
     public double EffectPerLevel => _effectPerLevel;
     public int MaxLevel => _maxLevel;

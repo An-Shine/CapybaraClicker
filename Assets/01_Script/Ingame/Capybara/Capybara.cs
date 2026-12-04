@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 클릭으로 맞는 카피바라. 맞으면 대미지만큼 골드를 올리고, 붙어 있는 연출을 모두 재생한다.
+// 클릭으로 맞는 카피바라, 맞으면 대미지만큼 골드를 올리고 붙어 있는 연출을 모두 재생
 [RequireComponent(typeof(FeedbackContainer))]
 public class Capybara : MonoBehaviour
 {
@@ -8,22 +8,22 @@ public class Capybara : MonoBehaviour
 
     private void Awake()
     {
-        // 같은 오브젝트의 연출 묶음을 찾아 둔다.
+        // 같은 오브젝트의 연출 묶음을 찾아 둠
         _feedbackContainer = GetComponent<FeedbackContainer>();
     }
 
     public void Hit(ClickInfo clickInfo)
     {
-        // 대미지가 0 이하면 아무것도 하지 않는다.
+        // 대미지가 0 이하면 아무것도 하지 않음
         if (clickInfo.Damage <= 0)
         {
             return;
         }
 
-        // 대미지만큼 골드를 올린다.
+        // 대미지만큼 골드를 올림
         CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, clickInfo.Damage));
 
-        // 받은 클릭 정보로 연출을 모두 재생한다.
+        // 받은 클릭 정보로 연출을 모두 재생
         _feedbackContainer.PlayAll(clickInfo);
     }
 }

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Pool;
 
-// 맞은 자리 근처에 대미지 숫자(DamageFloater)를 풀에서 꺼내 띄우는 연출 컴포넌트.
+// 맞은 자리 근처에 대미지 숫자(DamageFloater)를 풀에서 꺼내 띄우는 연출 컴포넌트
 public class DamageFloaterFeedback : MonoBehaviour, IFeedback
 {
     [Header("참조")]
@@ -19,14 +19,14 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
 
     private void Awake()
     {
-        // 필수 프리팹 칸이 비어 있으면 시작할 때 알린다.
+        // 필수 프리팹 칸이 비어 있으면 시작할 때 알림
         if (_damageFloaterPrefab == null)
         {
             Debug.LogError("DamageFloaterFeedback: DamageFloater 프리팹이 연결되지 않았다.", this);
             return;
         }
 
-        // 플로터를 만들고, 꺼내고, 돌려받고, 버리는 방법을 정해 풀을 만든다.
+        // 플로터를 만들고, 꺼내고, 돌려받고, 버리는 방법을 정해 풀을 만듦
         _pool = new ObjectPool<DamageFloater>(
             CreateFloater,
             floater => floater.gameObject.SetActive(true),
@@ -39,30 +39,30 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
 
     private void OnDestroy()
     {
-        // 풀에 남은 플로터를 모두 정리한다.
+        // 풀에 남은 플로터를 모두 정리
         _pool?.Dispose();
     }
 
     public void PlayFeedback(ClickInfo clickInfo)
     {
-        // 풀이 없으면(프리팹이 없으면) 오류를 남기고 끝낸다.
+        // 풀이 없으면(프리팹이 없으면) 오류를 남기고 끝냄
         if (_pool == null)
         {
             Debug.LogError("DamageFloaterFeedback: DamageFloater 프리팹이 없어 숫자를 띄우지 못했다.", this);
             return;
         }
 
-        // 맞은 자리에 작은 랜덤 오프셋을 더한다.
+        // 맞은 자리에 작은 랜덤 오프셋을 더함
         Vector2 offset = new Vector2(Random.Range(-_offsetX, _offsetX), Random.Range(-_offsetY, _offsetY));
         Vector2 position = clickInfo.HitPosition + offset;
 
-        // 바뀐 위치를 담은 ClickInfo로 풀에서 꺼낸 플로터를 띄운다.
+        // 바뀐 위치를 담은 ClickInfo로 풀에서 꺼낸 플로터를 띄움
         ClickInfo shifted = new ClickInfo(clickInfo.Damage, position, clickInfo.ClickType);
         DamageFloater floater = _pool.Get();
         floater.Show(shifted);
     }
 
-    // 풀이 플로터를 버린다. 씬 종료로 이미 파괴된 것은 건드리지 않는다.
+    // 풀이 플로터를 버림, 씬 종료로 이미 파괴된 것은 건드리지 않음
     private void DestroyFloater(DamageFloater floater)
     {
         if (floater != null)
@@ -71,10 +71,10 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
         }
     }
 
-    // 새 플로터를 만들고, 연출이 끝나면 풀로 돌아오도록 이어 둔다.
+    // 새 플로터를 만들고, 연출이 끝나면 풀로 돌아오도록 이어 둠
     private DamageFloater CreateFloater()
     {
-        // 카피바라의 움찔(ScaleFeedback)에 딸려 가지 않도록 부모 없이 만든다.
+        // 카피바라의 움찔(ScaleFeedback)에 딸려 가지 않도록 부모 없이 만듦
         DamageFloater floater = Instantiate(_damageFloaterPrefab);
         floater.Finished += _pool.Release;
         return floater;
