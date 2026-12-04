@@ -1,92 +1,74 @@
 using System;
 
-// 골드와 젬 잔액을 들고 더하기와 빼기를 맡는 싱글톤 클래스.
+// 종류별 재화 잔액을 배열 하나에 들고 더하기와 빼기를 맡는 싱글톤 클래스.
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
-    private double _gold;
-    private double _gem;
+    private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
+    private ICurrencyRepository _repository;
 
-    // 골드가 바뀔 때마다 한 번 호출되는 이벤트.
-    public event Action OnGoldChanged;
+    // 재화가 바뀔 때마다 바뀐 뒤의 잔액을 담아 한 번 호출되는 이벤트.
+    public event Action<Currency> OnCurrencyChanged;
 
-    // 젬이 바뀔 때마다 한 번 호출되는 이벤트.
-    public event Action OnGemChanged;
-
-    public double Gold => _gold;
-    public double Gem => _gem;
-
-    public void AddGold(double amount)
+    protected override void OnAwake()
     {
-        // 0 이하면 아무것도 하지 않는다.
-        if (amount <= 0)
+        // 잔액을 저장하고 불러올 저장소를 만든다.
+        _repository = new PlayerPrefsCurrencyRepository();
+
+        // 저장된 잔액을 배열에 채운다.
+        LoadBalances();
+    }
+
+    private void LoadBalances()
+    {
+        // 재화 종류마다 저장소에서 잔액을 불러온다.
+        for (int i = 0; i < _balances.Length; i++)
+        {
+            _balances[i] = _repository.Load((CurrencyType)i);
+        }
+    }
+
+    public Currency Get(CurrencyType type)
+    {
+        // 해당 종류의 잔액을 돌려준다.
+        return _balances[(int)type];
+    }
+
+    public void Add(Currency amount)
+    {
+        // 0이면 아무것도 하지 않는다.
+        if (amount.IsZero)
         {
             return;
         }
 
-        // 골드를 더한다.
-        _gold += amount;
+        // 해당 종류의 잔액을 더한다.
+        int index = (int)amount.Type;
+        _balances[index] += amount;
 
-        // 골드가 바뀌었음을 구독자에게 알린다.
-        OnGoldChanged?.Invoke();
+        // 바뀐 종류의 잔액만 저장한다.
+        _repository.Save(_balances[index]);
+
+        // 바뀐 뒤의 잔액을 구독자에게 알린다.
+        OnCurrencyChanged?.Invoke(_balances[index]);
     }
 
-    public bool TrySpendGold(double amount)
+    public bool TrySpend(Currency amount)
     {
-        // 0 이하면 뺄 것이 없으므로 실패로 돌려준다.
-        if (amount <= 0)
+        // 0이거나 잔액이 모자라면 빼지 않고 실패로 돌려준다.
+        int index = (int)amount.Type;
+        if (amount.IsZero || _balances[index] < amount)
         {
             return false;
         }
 
-        // 잔액이 모자라면 빼지 않고 실패로 돌려준다.
-        if (_gold < amount)
-        {
-            return false;
-        }
+        // 해당 종류의 잔액을 뺀다.
+        _balances[index] -= amount;
 
-        // 골드를 뺀다.
-        _gold -= amount;
+        // 바뀐 종류의 잔액만 저장한다.
+        _repository.Save(_balances[index]);
 
-        // 골드가 바뀌었음을 구독자에게 알린다.
-        OnGoldChanged?.Invoke();
-
-        return true;
-    }
-
-    public void AddGem(double amount)
-    {
-        // 0 이하면 아무것도 하지 않는다.
-        if (amount <= 0)
-        {
-            return;
-        }
-
-        // 젬을 더한다.
-        _gem += amount;
-
-        // 젬이 바뀌었음을 구독자에게 알린다.
-        OnGemChanged?.Invoke();
-    }
-
-    public bool TrySpendGem(double amount)
-    {
-        // 0 이하면 뺄 것이 없으므로 실패로 돌려준다.
-        if (amount <= 0)
-        {
-            return false;
-        }
-
-        // 잔액이 모자라면 빼지 않고 실패로 돌려준다.
-        if (_gem < amount)
-        {
-            return false;
-        }
-
-        // 젬을 뺀다.
-        _gem -= amount;
-
-        // 젬이 바뀌었음을 구독자에게 알린다.
-        OnGemChanged?.Invoke();
+        // 바뀐 뒤의 잔액을 구독자에게 알린다.
+        OnCurrencyChanged?.Invoke(_balances[index]);
 
         return true;
     }
