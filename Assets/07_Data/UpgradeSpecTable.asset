@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a4cb8b8d46c8c7468004e51f087e812, type: 3}
+  m_Name: UpgradeSpecTable
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeSpecTableSO
+  _specs:
+  - _type: 0
+    _name: 클릭 강화
+    _descriptionFormat: 클릭 파워 +{0}
+    _costCurrencyType: 0
+    _baseCost: 10
+    _costGrowthRate: 1.15
+    _effectPerLevel: 1
+    _maxLevel: 100
+  - _type: 1
+    _name: 클릭 배율
+    _descriptionFormat: 클릭 파워 +{0}%
+    _costCurrencyType: 0
+    _baseCost: 50
+    _costGrowthRate: 1.2
+    _effectPerLevel: 5
+    _maxLevel: 50
+  - _type: 2
+    _name: 오리 강화
+    _descriptionFormat: 자동 파워 +{0}
+    _costCurrencyType: 0
+    _baseCost: 25
+    _costGrowthRate: 1.15
+    _effectPerLevel: 1
+    _maxLevel: 100
+  - _type: 3
+    _name: 오리 배율
+    _descriptionFormat: 자동 파워 +{0}%
+    _costCurrencyType: 0
+    _baseCost: 100
+    _costGrowthRate: 1.2
+    _effectPerLevel: 5
+    _maxLevel: 50
+  - _type: 4
+    _name: 전체 배율
+    _descriptionFormat: 모든 파워 +{0}%
+    _costCurrencyType: 0
+    _baseCost: 500
+    _costGrowthRate: 1.25
+    _effectPerLevel: 2
+    _maxLevel: 30
