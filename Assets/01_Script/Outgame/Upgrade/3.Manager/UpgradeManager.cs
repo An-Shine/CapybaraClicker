@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 업그레이드 다섯 종류의 지금 레벨을 들고 레벨 올리기와 저장을 맡는 싱글톤 클래스, 구매는 하지 않음
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
@@ -33,8 +34,16 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았다.");
         }
 
-        // 레벨을 저장하고 불러올 저장소를 만듦
-        _repository = new PlayerPrefsUpgradeRepository();
+        // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬을 염
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsSignedIn)
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 연다.");
+            SceneManager.LoadScene("LoginScene");
+            return;
+        }
+
+        // 로그인한 이메일로 레벨을 저장하고 불러올 저장소를 만듦
+        _repository = new PlayerPrefsUpgradeRepository(AccountManager.Instance.Email);
 
         // 테이블 줄마다 저장된 레벨의 Upgrade를 종류 자리에 넣음
         List<UpgradeType> duplicated = new List<UpgradeType>();

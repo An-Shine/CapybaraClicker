@@ -1,4 +1,6 @@
 using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 종류별 재화 잔액을 배열 하나에 들고 더하기와 빼기를 맡는 싱글톤 클래스
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
@@ -11,8 +13,16 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 
     protected override void OnAwake()
     {
-        // 잔액을 저장하고 불러올 저장소를 만듦
-        _repository = new PlayerPrefsCurrencyRepository();
+        // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬을 염
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsSignedIn)
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 연다.");
+            SceneManager.LoadScene("LoginScene");
+            return;
+        }
+
+        // 로그인한 이메일로 잔액을 저장하고 불러올 저장소를 만듦
+        _repository = new PlayerPrefsCurrencyRepository(AccountManager.Instance.Email);
 
         // 저장된 잔액을 배열에 채움
         LoadBalances();
