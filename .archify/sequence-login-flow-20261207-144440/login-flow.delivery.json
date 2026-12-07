@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "4cf6a18e-8a6c-4cbf-a66f-e079d68440f3",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\sequence-login-flow-20261207-144440\\candidate.json",
+  "output": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\sequence-login-flow-20261207-144440\\login-flow.html",
+  "specification": {
+    "sha256": "57852d0e5fc5a79c692ee7831e759cee232120a2ca8da2bc6a94e9d393f3e6fa",
+    "bytes": 7092
+  },
+  "artifact": {
+    "sha256": "faad1bc5ae08d7c5da2399b5219392a709e9a85d0175f8f95d50d20bd86ca6bf",
+    "bytes": 953305
+  }
+}

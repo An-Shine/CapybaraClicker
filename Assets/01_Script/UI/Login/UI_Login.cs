@@ -22,20 +22,51 @@ public class UI_Login : MonoBehaviour
     private bool _isLoading;
 
     private readonly LogInOrRegisterUseCase _logInOrRegister = new LogInOrRegisterUseCase();
+    private readonly ISpecification<string> _emailSpec = new EmailSpecification();
+    private readonly ISpecification<string> _passwordSpec = new PasswordSpecification();
 
     private void Start()
     {
         // 안내 글을 비워 둠
         _messageText.text = string.Empty;
 
-        // 로그인 버튼 클릭을 구독
+        // 입력 전에는 로그인 버튼을 꺼 둠
+        _loginButton.interactable = false;
+
+        // 두 입력 칸의 값 변경과 로그인 버튼 클릭을 구독
+        _emailInput.onValueChanged.AddListener(OnInputChanged);
+        _passwordInput.onValueChanged.AddListener(OnInputChanged);
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
     }
 
     private void OnDestroy()
     {
-        // 로그인 버튼 클릭 구독을 해제
+        // 입력 칸 값 변경과 로그인 버튼 클릭 구독을 해제
+        _emailInput.onValueChanged.RemoveListener(OnInputChanged);
+        _passwordInput.onValueChanged.RemoveListener(OnInputChanged);
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+    }
+
+    private void OnInputChanged(string _)
+    {
+        // 이메일부터 차례로 명세를 검사해 처음 틀린 쪽의 이유를 안내 글에 보임
+        bool isEmailValid = _emailSpec.IsSatisfiedBy(_emailInput.text);
+        bool isPasswordValid = _passwordSpec.IsSatisfiedBy(_passwordInput.text);
+        if (!isEmailValid)
+        {
+            _messageText.text = _emailSpec.ErrorMessage;
+        }
+        else if (!isPasswordValid)
+        {
+            _messageText.text = _passwordSpec.ErrorMessage;
+        }
+        else
+        {
+            _messageText.text = string.Empty;
+        }
+
+        // 둘 다 맞을 때만 로그인 버튼을 켬
+        _loginButton.interactable = isEmailValid && isPasswordValid;
     }
 
     private void OnLoginButtonClicked()

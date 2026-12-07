@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "로그인 버튼을 누른 뒤의 흐름",
+    "locale": "ko",
+    "output": ".archify/sequence-login-flow-20261207-144440/login-flow.html",
+    "quality_profile": "showcase",
+    "subtitle": "UI_Login에서 GameScene을 불러오기 시작할 때까지"
+  },
+  "participants": [
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "UI_Login",
+      "sublabel": "1 화면"
+    },
+    {
+      "id": "uc",
+      "type": "backend",
+      "label": "LogInOrRegisterUseCase",
+      "sublabel": "2 유스케이스"
+    },
+    {
+      "id": "mgr",
+      "type": "backend",
+      "label": "AccountManager",
+      "sublabel": "3 매니저"
+    },
+    {
+      "id": "dom",
+      "type": "security",
+      "label": "Account·명세",
+      "sublabel": "4 도메인"
+    },
+    {
+      "id": "repo",
+      "type": "backend",
+      "label": "LocalAuthService",
+      "sublabel": "5 저장소"
+    },
+    {
+      "id": "pp",
+      "type": "database",
+      "label": "PlayerPrefs",
+      "sublabel": "기기 저장소"
+    }
+  ],
+  "segments": [
+    {
+      "from": 146,
+      "to": 336,
+      "label": "① 입력 검사 — 버튼을 켜기까지"
+    },
+    {
+      "from": 342,
+      "to": 752,
+      "label": "② 버튼 클릭 — 가입부터 시도"
+    },
+    {
+      "from": 758,
+      "to": 1058,
+      "label": "③-A 처음 쓰는 이메일 — 가입 성공"
+    },
+    {
+      "from": 1064,
+      "to": 1624,
+      "label": "③-B 이미 가입한 이메일 — 로그인으로 전환"
+    },
+    {
+      "from": 1630,
+      "to": 1754,
+      "label": "④ 성공 — GameScene 불러오기 시작"
+    }
+  ],
+  "messages": [
+    {
+      "id": "spec-ask",
+      "from": "ui",
+      "to": "dom",
+      "y": 170,
+      "label": "명세에 묻기 IsSatisfiedBy",
+      "variant": "security",
+      "note": "이메일·비밀번호 칸이 바뀔 때마다"
+    },
+    {
+      "id": "spec-answer",
+      "from": "dom",
+      "to": "ui",
+      "y": 240,
+      "label": "충족 여부 + ErrorMessage",
+      "variant": "return",
+      "note": "둘 다 충족하면 로그인 버튼 켬, 아니면 안내 글에 이유 표시"
+    },
+    {
+      "id": "click",
+      "from": "ui",
+      "to": "uc",
+      "y": 366,
+      "label": "Execute(이메일, 비밀번호)",
+      "variant": "emphasis",
+      "note": "로그인 버튼 클릭"
+    },
+    {
+      "id": "make-account",
+      "from": "uc",
+      "to": "dom",
+      "y": 436,
+      "label": "new Account(이메일, 비밀번호)",
+      "variant": "default",
+      "note": "공백 제거·소문자 맞춤, 규칙은 Account가 직접 검사"
+    },
+    {
+      "id": "account",
+      "from": "dom",
+      "to": "uc",
+      "y": 528,
+      "label": "Account",
+      "variant": "return"
+    },
+    {
+      "id": "register",
+      "from": "uc",
+      "to": "mgr",
+      "y": 568,
+      "label": "Register(account)",
+      "variant": "default",
+      "note": "먼저 가입부터 시도"
+    },
+    {
+      "id": "register-repo",
+      "from": "mgr",
+      "to": "repo",
+      "y": 638,
+      "label": "Register(account)",
+      "variant": "default",
+      "note": "IAuthService 약속으로 호출"
+    },
+    {
+      "id": "has-key",
+      "from": "repo",
+      "to": "pp",
+      "y": 708,
+      "label": "HasKey(Auth_이메일)",
+      "variant": "default"
+    },
+    {
+      "id": "a-no-key",
+      "from": "pp",
+      "to": "repo",
+      "y": 782,
+      "label": "없음 (false)",
+      "variant": "return",
+      "note": "처음 쓰는 이메일"
+    },
+    {
+      "id": "a-save",
+      "from": "repo",
+      "to": "pp",
+      "y": 852,
+      "label": "SetString(키, 해시) + Save",
+      "variant": "emphasis",
+      "note": "소금+SHA-256 해시만 저장, 비밀번호는 저장 안 함"
+    },
+    {
+      "id": "a-ok",
+      "from": "repo",
+      "to": "mgr",
+      "y": 944,
+      "label": "Success",
+      "variant": "return"
+    },
+    {
+      "id": "a-ok-uc",
+      "from": "mgr",
+      "to": "uc",
+      "y": 984,
+      "label": "Success",
+      "variant": "return",
+      "note": "AccountManager가 Email을 보관"
+    },
+    {
+      "id": "b-has-key",
+      "from": "pp",
+      "to": "repo",
+      "y": 1088,
+      "label": "있음 (true)",
+      "variant": "return",
+      "note": "②의 HasKey에 이미 키가 있는 경우"
+    },
+    {
+      "id": "b-fail",
+      "from": "repo",
+      "to": "mgr",
+      "y": 1158,
+      "label": "Fail(EmailAlreadyExists)",
+      "variant": "return"
+    },
+    {
+      "id": "b-fail-uc",
+      "from": "mgr",
+      "to": "uc",
+      "y": 1198,
+      "label": "Fail(EmailAlreadyExists)",
+      "variant": "return",
+      "note": "같은 Account로 로그인을 이어서 시도"
+    },
+    {
+      "id": "login",
+      "from": "uc",
+      "to": "mgr",
+      "y": 1268,
+      "label": "LogIn(account)",
+      "variant": "default"
+    },
+    {
+      "id": "login-repo",
+      "from": "mgr",
+      "to": "repo",
+      "y": 1308,
+      "label": "LogIn(account)",
+      "variant": "default"
+    },
+    {
+      "id": "get-hash",
+      "from": "repo",
+      "to": "pp",
+      "y": 1348,
+      "label": "GetString(Auth_이메일)",
+      "variant": "default",
+      "note": "HasKey로 확인한 뒤 저장된 해시를 읽음"
+    },
+    {
+      "id": "saved-hash",
+      "from": "pp",
+      "to": "repo",
+      "y": 1418,
+      "label": "저장된 해시",
+      "variant": "return",
+      "note": "입력을 같은 방법으로 해시해 비교, 다르면 Fail(WrongPassword)"
+    },
+    {
+      "id": "b-ok",
+      "from": "repo",
+      "to": "mgr",
+      "y": 1510,
+      "label": "Success",
+      "variant": "return"
+    },
+    {
+      "id": "b-ok-uc",
+      "from": "mgr",
+      "to": "uc",
+      "y": 1550,
+      "label": "Success",
+      "variant": "return",
+      "note": "AccountManager가 Email을 보관"
+    },
+    {
+      "id": "result",
+      "from": "uc",
+      "to": "ui",
+      "y": 1654,
+      "label": "AuthResult 성공",
+      "variant": "return",
+      "note": "「로그인 성공! 이메일」 표시, 로딩 패널을 켜고 LoadSceneAsync(GameScene) 시작"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "두 경우",
+      "items": [
+        "처음 쓰는 이메일은 Register 한 번으로 가입과 로그인이 끝남",
+        "이미 가입한 이메일은 Register가 실패한 뒤 UseCase가 LogIn을 이어서 부름"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "읽을 때 알아 둘 것",
+      "items": [
+        "명세는 입력할 때 UI가 물으며, 버튼 클릭 뒤에는 Account가 같은 규칙을 직접 검사함",
+        "비밀번호는 저장하지 않고 소금+SHA-256 해시만 PlayerPrefs에 둠"
+      ]
+    }
+  ]
+}

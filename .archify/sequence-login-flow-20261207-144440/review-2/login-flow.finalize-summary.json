@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\sequence-login-flow-20261207-144440\\candidate.json",
+    "sha256": "57852d0e5fc5a79c692ee7831e759cee232120a2ca8da2bc6a94e9d393f3e6fa",
+    "bytes": 7092
+  },
+  "artifact": {
+    "path": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\sequence-login-flow-20261207-144440\\login-flow.html",
+    "sha256": "faad1bc5ae08d7c5da2399b5219392a709e9a85d0175f8f95d50d20bd86ca6bf",
+    "bytes": 953305
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\sequence-login-flow-20261207-144440\\review-2\\login-flow.finalize.json",
+    "summaryReceipt": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\sequence-login-flow-20261207-144440\\review-2\\login-flow.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\akh10\\Documents\\CapybaraClicker\\.archify\\sequence-login-flow-20261207-144440\\review-2\\login-flow.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-07T05:49:46.233Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2746,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
