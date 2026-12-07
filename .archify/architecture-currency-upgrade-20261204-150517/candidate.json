@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "카피바라 클리커 · 재화와 업그레이드 구조",
+    "locale": "ko",
+    "output": ".archify/architecture-currency-upgrade-20261204-150517/currency-upgrade.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/An-Shine/CapybaraClicker.git",
+      "revision": "e5d32c6a2d2ddb9179406bc5ca1ad32e8615a7d2"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "UI" },
+        "backend": { "label": "UseCase · Manager" },
+        "cloud": { "label": "Domain 값·엔티티" },
+        "messagebus": { "label": "Domain 인터페이스" },
+        "database": { "label": "Repository 구현" },
+        "external": { "label": "인게임" }
+      }
+    }
+  },
+  "layout": { "mode": "grid", "cols": 8, "cellW": 170, "cellH": 56, "gapX": 30, "gapY": 48 },
+  "components": [
+    { "id": "clicker", "type": "external", "label": "Clicker", "sublabel": "화면 누름을 받아 때림", "row": 0, "col": 1, "sources": [{ "path": "Assets/01_Script/Ingame/Click/Clicker.cs", "line": 5, "end_line": 34 }] },
+    { "id": "capybara", "type": "external", "label": "Capybara", "sublabel": "Hit로 골드를 올림", "row": 0, "col": 2, "sources": [{ "path": "Assets/01_Script/Ingame/Capybara/Capybara.cs", "line": 5, "end_line": 29 }] },
+    { "id": "auto", "type": "external", "label": "AutoClicker", "sublabel": "오리의 자동 공격", "row": 0, "col": 3, "sources": [{ "path": "Assets/01_Script/Ingame/Click/AutoClicker.cs", "line": 4, "end_line": 39 }] },
+
+    { "id": "ui-currency", "type": "frontend", "label": "UI_Currency", "sublabel": "골드·젬 잔액 표시", "row": 1, "col": 0, "sources": [{ "path": "Assets/01_Script/UI/Currency/UI_Currency.cs", "line": 5, "end_line": 47 }] },
+    { "id": "ui-upgrade", "type": "frontend", "label": "UI_UpgradeItem", "sublabel": "업그레이드 한 줄", "row": 1, "col": 6, "sources": [{ "path": "Assets/01_Script/UI/Upgrade/UI_UpgradeItem.cs", "line": 6, "end_line": 71 }] },
+
+    { "id": "usecase", "type": "backend", "label": "PurchaseUpgradeUseCase", "sublabel": "구매 가능 확인과 구매", "row": 2, "col": 5, "size": [170, 56], "sources": [{ "path": "Assets/01_Script/Outgame/Upgrade/UseCase/PurchaseUpgradeUseCase.cs", "line": 1, "end_line": 29 }] },
+
+    { "id": "currency-mgr", "type": "backend", "label": "CurrencyManager", "sublabel": "잔액 더하기·빼기", "row": 3, "col": 1, "sources": [{ "path": "Assets/01_Script/Outgame/Currency/Manager/CurrencyManager.cs", "line": 4, "end_line": 75 }] },
+    { "id": "upgrade-mgr", "type": "backend", "label": "UpgradeManager", "sublabel": "레벨 올리기·파워 계산", "row": 3, "col": 5, "sources": [{ "path": "Assets/01_Script/Outgame/Upgrade/Manager/UpgradeManager.cs", "line": 6, "end_line": 94 }] },
+
+    { "id": "currency", "type": "cloud", "label": "Currency", "sublabel": "종류와 금액 값 객체", "row": 4, "col": 0, "sources": [{ "path": "Assets/01_Script/Outgame/Currency/Domain/Currency.cs", "line": 4, "end_line": 93 }] },
+    { "id": "icurrency-repo", "type": "messagebus", "label": "ICurrencyRepository", "sublabel": "잔액 저장소의 약속", "row": 4, "col": 1, "sources": [{ "path": "Assets/01_Script/Outgame/Currency/Domain/ICurrencyRepository.cs", "line": 2, "end_line": 7 }] },
+    { "id": "ireadonly", "type": "messagebus", "label": "IReadOnlyUpgrade", "sublabel": "읽기 전용 약속", "row": 4, "col": 4, "sources": [{ "path": "Assets/01_Script/Outgame/Upgrade/Domain/IReadOnlyUpgrade.cs", "line": 1, "end_line": 10 }] },
+    { "id": "upgrade", "type": "cloud", "label": "Upgrade", "sublabel": "레벨·비용·효과 엔티티", "row": 4, "col": 5, "sources": [{ "path": "Assets/01_Script/Outgame/Upgrade/Domain/Upgrade.cs", "line": 4, "end_line": 74 }] },
+    { "id": "spec", "type": "cloud", "label": "UpgradeSpec", "sublabel": "기획 값과 테이블 SO", "row": 4, "col": 6, "sources": [{ "path": "Assets/01_Script/Outgame/Upgrade/Domain/UpgradeSpec.cs", "line": 6, "end_line": 29 }, { "path": "Assets/01_Script/Outgame/Upgrade/Domain/UpgradeSpecTableSO.cs", "line": 6, "end_line": 11 }] },
+    { "id": "iupgrade-repo", "type": "messagebus", "label": "IUpgradeRepository", "sublabel": "레벨 저장소의 약속", "row": 4, "col": 7, "sources": [{ "path": "Assets/01_Script/Outgame/Upgrade/Domain/IUpgradeRepository.cs", "line": 2, "end_line": 7 }] },
+
+    { "id": "currency-repo", "type": "database", "label": "PlayerPrefsCurrencyRepository", "sublabel": "잔액을 문자열로 저장", "row": 5, "col": 1, "size": [200, 56], "sources": [{ "path": "Assets/01_Script/Outgame/Currency/Repository/PlayerPrefsCurrencyRepository.cs", "line": 5, "end_line": 37 }] },
+    { "id": "upgrade-repo", "type": "database", "label": "PlayerPrefsUpgradeRepository", "sublabel": "레벨을 정수로 저장", "row": 5, "col": 7, "size": [200, 56], "sources": [{ "path": "Assets/01_Script/Outgame/Upgrade/Repository/PlayerPrefsUpgradeRepository.cs", "line": 4, "end_line": 26 }] }
+  ],
+  "connections": [
+    { "id": "clicker-hit", "from": "clicker", "to": "capybara", "label": "Hit" },
+    { "id": "auto-hit", "from": "auto", "to": "capybara", "label": "Hit" },
+    { "id": "capybara-add", "from": "capybara", "to": "currency-mgr", "label": "Add(골드)", "variant": "emphasis" },
+    { "id": "clicker-power", "from": "clicker", "to": "upgrade-mgr", "label": "ClickPower" },
+    { "id": "auto-power", "from": "auto", "to": "upgrade-mgr", "label": "AutoPower" },
+
+    { "id": "uicur-sub", "from": "ui-currency", "to": "currency-mgr", "label": "OnCurrencyChanged 구독", "variant": "dashed" },
+    { "id": "curmgr-currency", "from": "currency-mgr", "to": "currency", "label": "잔액 값" },
+    { "id": "curmgr-repo", "from": "currency-mgr", "to": "icurrency-repo", "label": "Load · Save" },
+    { "id": "currepo-impl", "from": "currency-repo", "to": "icurrency-repo", "label": "구현", "variant": "security" },
+
+    { "id": "uiupg-usecase", "from": "ui-upgrade", "to": "usecase", "label": "CanExecute · Execute" },
+    { "id": "uiupg-upgsub", "from": "ui-upgrade", "to": "upgrade-mgr", "label": "OnUpgradeChanged 구독", "variant": "dashed" },
+    { "id": "uiupg-cursub", "from": "ui-upgrade", "to": "currency-mgr", "label": "OnCurrencyChanged 구독", "variant": "dashed" },
+    { "id": "usecase-upg", "from": "usecase", "to": "upgrade-mgr", "label": "Get · TryLevelUp" },
+    { "id": "usecase-cur", "from": "usecase", "to": "currency-mgr", "label": "Get · TrySpend" },
+
+    { "id": "upgmgr-upgrade", "from": "upgrade-mgr", "to": "upgrade", "label": "TryLevelUp" },
+    { "id": "upgmgr-ro", "from": "upgrade-mgr", "to": "ireadonly", "label": "Get·이벤트로 넘김" },
+    { "id": "upgmgr-spec", "from": "upgrade-mgr", "to": "spec", "label": "Specs 읽기" },
+    { "id": "upgmgr-repo", "from": "upgrade-mgr", "to": "iupgrade-repo", "label": "LoadLevel · SaveLevel" },
+    { "id": "upgrade-impl", "from": "upgrade", "to": "ireadonly", "label": "구현", "variant": "security" },
+    { "id": "upgrade-spec", "from": "upgrade", "to": "spec", "label": "기획 값" },
+    { "id": "upgrepo-impl", "from": "upgrade-repo", "to": "iupgrade-repo", "label": "구현", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "선 읽는 법", "items": ["실선 = 메서드 호출", "점선 = 이벤트 구독", "붉은 선 = 인터페이스 구현", "굵은 선 = 인게임이 골드를 올리는 길"] },
+    { "dot": "emerald", "title": "레벨은 한 곳에서만", "items": ["UI와 UseCase는 IReadOnlyUpgrade로만 받아 레벨을 못 바꿈", "레벨은 UpgradeManager.TryLevelUp으로만 오름"] },
+    { "dot": "amber", "title": "빠진 선", "items": ["Upgrade 비용은 Currency 값이고, UI·UseCase는 매니저를 거쳐 받음", "저장소 구현은 각 매니저의 OnAwake에서 만듦"] }
+  ]
+}
