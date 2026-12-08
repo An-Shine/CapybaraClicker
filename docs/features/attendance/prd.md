@@ -24,6 +24,7 @@
 
 ## 2. 사용자 스토리
 
+
 | #    | 사용자 스토리                                    | 인수 조건                                                                   |
 | ---- | ------------------------------------------ | ----------------------------------------------------------------------- |
 | US-1 | 플레이어로서, 게임에 들어왔을 때 오늘 출석 보상이 있으면 바로 알고 싶다. | 받을 보상이 있으면 GameScene에 들어올 때 팝업이 자동으로 열린다. 이미 받은 날에는 열리지 않는다.            |
@@ -35,6 +36,7 @@
 | US-7 | 플레이어로서, 게임을 켜 둔 채 자정이 지나도 새 날 보상을 받고 싶다.   | 자정이 지난 뒤 팝업을 열거나 버튼을 누르면 새 날로 판정한다.                                     |
 | US-8 | 기획자로서, 코드를 고치지 않고 보상 수치를 바꾸고 싶다.           | 7일 보상은 `AttendanceRewardTable.asset`에서 바꾸며, 팝업 칸의 아이콘과 금액이 표를 따라 그려진다.  |
 | US-9 | 운영자로서, 같은 날 보상이 두 번 지급되지 않기를 원한다.          | 같은 날 두 번 받을 수 없다. 기기 날짜를 과거로 되돌려도 받을 수 없다.                              |
+
 
 ## 3. 기술 결정
 
@@ -125,25 +127,25 @@
 
 - **Context:** 업그레이드를 엔티티, 읽기 전용 인터페이스, 매니저, 유스케이스로 만들어 봤다. 출석도 같은 모양이어야 받은 코드를 읽고 검수할 수 있다. 아웃게임 규칙은 엔티티가 상태 변경 메서드를 갖되 바깥에는 `IReadOnly…`만 내보내고, Manager만 상태를 바꾸게 한다.
 - **Decision:** 업그레이드와 같은 모양으로 만든다. 이름은 확정스펙(`spec.md`)의 코드 배치 표를 따른다. `AttendanceRecord` 엔티티가 총 횟수와 마지막으로 받은 날짜를 들고, 규칙 메서드는 오늘 날짜를 인자로 받는다. 오늘 날짜는 매니저가 `IDateProvider`에 물어서 넘긴다(ADR-7).
-
-  | 계층 | 경로 | 파일 | 하는 일 |
-  | --- | --- | --- | --- |
-  | Domain | `Assets/01_Script/Outgame/Attendance/4.Domain/` | `AttendanceRecord.cs` | 엔티티. `ClaimCount`, `LastClaimDate`, `NextDay`(= `ClaimCount % 7 + 1`), `CanClaim(DateTime today)`, `TryClaim(DateTime today)` |
-  | Domain | 같음 | `IReadOnlyAttendanceRecord.cs` | 읽기 전용 약속. 상태 변경 메서드 없음 |
-  | Domain | 같음 | `IAttendanceRepository.cs` | 저장소 약속(ADR-8) |
-  | Domain | 같음 | `IDateProvider.cs` | 오늘 날짜를 주는 약속(ADR-7) |
-  | Domain | 같음 | `DeviceDateProvider.cs` | 기기 현지 날짜(`DateTime.Now.Date`)를 돌려줌(ADR-7) |
-  | Domain | 같음 | `AttendanceReward.cs` | 보상 표 한 줄(재화 종류, 금액). `UpgradeSpec`과 같은 역할 |
-  | Domain | 같음 | `AttendanceRewardTableSO.cs` | 7일 보상 표와 표 검사(ADR-3). `UpgradeSpecTableSO`와 같은 모양 |
-  | Repository | `Assets/01_Script/Outgame/Attendance/5.Repository/` | `PlayerPrefsAttendanceRepository.cs` | 계정별 `PlayerPrefs` 저장 |
-  | Manager | `Assets/01_Script/Outgame/Attendance/3.Manager/` | `AttendanceManager.cs` | 엔티티와 보상 표를 들고, 받으면 저장 후 `OnAttendanceChanged`를 한 번 부름. 앱 복귀 때도 한 번 부름(ADR-5) |
-  | UseCase | `Assets/01_Script/Outgame/Attendance/2.UseCase/` | `ClaimAttendanceUseCase.cs` | `CanClaim()`, `Execute()`. 지급 순서는 ADR-9 |
-  | UI | `Assets/01_Script/UI/Attendance/` | `UI_AttendancePopup.cs` | 7칸 그리기, 받기, 연출, 자동 열기 |
-  | UI | 같음 | `UI_AttendanceButton.cs` | HUD 버튼으로 팝업 열기, `RedDot` |
-  | 테스트 | `Assets/01_Script/Tests/Editor/Attendance/` | `AttendanceRecordTests.cs` | 엔티티 규칙(ADR-10) |
-  | 테스트 | 같음 | `AttendanceRewardTableTests.cs` | 보상 표 검사(ADR-10) |
-  | 데이터 | `Assets/07_Data/` | `AttendanceRewardTable.asset` | 보상 표 값(ADR-3) |
-
+  
+  | 계층         | 경로                                                  | 파일                                   | 하는 일                                                                                                                          |
+  | ---------- | --------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+  | Domain     | `Assets/01_Script/Outgame/Attendance/4.Domain/`     | `AttendanceRecord.cs`                | 엔티티. `ClaimCount`, `LastClaimDate`, `NextDay`(= `ClaimCount % 7 + 1`), `CanClaim(DateTime today)`, `TryClaim(DateTime today)` |
+  | Domain     | 같음                                                  | `IReadOnlyAttendanceRecord.cs`       | 읽기 전용 약속. 상태 변경 메서드 없음                                                                                                        |
+  | Domain     | 같음                                                  | `IAttendanceRepository.cs`           | 저장소 약속(ADR-8)                                                                                                                 |
+  | Domain     | 같음                                                  | `IDateProvider.cs`                   | 오늘 날짜를 주는 약속(ADR-7)                                                                                                           |
+  | Domain     | 같음                                                  | `DeviceDateProvider.cs`              | 기기 현지 날짜(`DateTime.Now.Date`)를 돌려줌(ADR-7)                                                                                     |
+  | Domain     | 같음                                                  | `AttendanceReward.cs`                | 보상 표 한 줄(재화 종류, 금액). `UpgradeSpec`과 같은 역할                                                                                     |
+  | Domain     | 같음                                                  | `AttendanceRewardTableSO.cs`         | 7일 보상 표와 표 검사(ADR-3). `UpgradeSpecTableSO`와 같은 모양                                                                             |
+  | Repository | `Assets/01_Script/Outgame/Attendance/5.Repository/` | `PlayerPrefsAttendanceRepository.cs` | 계정별 `PlayerPrefs` 저장                                                                                                          |
+  | Manager    | `Assets/01_Script/Outgame/Attendance/3.Manager/`    | `AttendanceManager.cs`               | 엔티티와 보상 표를 들고, 받으면 저장 후 `OnAttendanceChanged`를 한 번 부름. 앱 복귀 때도 한 번 부름(ADR-5)                                                  |
+  | UseCase    | `Assets/01_Script/Outgame/Attendance/2.UseCase/`    | `ClaimAttendanceUseCase.cs`          | `CanClaim()`, `Execute()`. 지급 순서는 ADR-9                                                                                       |
+  | UI         | `Assets/01_Script/UI/Attendance/`                   | `UI_AttendancePopup.cs`              | 7칸 그리기, 받기, 연출, 자동 열기                                                                                                         |
+  | UI         | 같음                                                  | `UI_AttendanceButton.cs`             | HUD 버튼으로 팝업 열기, `RedDot`                                                                                                      |
+  | 테스트        | `Assets/01_Script/Tests/Editor/Attendance/`         | `AttendanceRecordTests.cs`           | 엔티티 규칙(ADR-10)                                                                                                                |
+  | 테스트        | 같음                                                  | `AttendanceRewardTableTests.cs`      | 보상 표 검사(ADR-10)                                                                                                               |
+  | 데이터        | `Assets/07_Data/`                                   | `AttendanceRewardTable.asset`        | 보상 표 값(ADR-3)                                                                                                                 |
+  
   - 유스케이스 폴더는 아웃게임 규칙과 Upgrade를 따라 `2.UseCase`로 쓴다. Account의 `02.UseCase`는 따르지 않는다.
   - `AttendanceManager`는 `CurrencyManager`, `UpgradeManager`처럼 GameScene의 `--- Manager ---` 아래에 두고, 로그인한 이메일이 없으면 LoginScene을 연다.
 - **Alternatives:**
@@ -229,21 +231,24 @@
 
 ## 5. 용어 정의
 
-| 용어 | 뜻 | 코드 이름 |
-| --- | --- | --- |
-| 출석 | 하루에 한 번 출석 보상을 받는 것. 접속만 하고 받지 않은 날은 출석이 아니다. | `AttendanceManager` |
-| 누적 출석 | 빠진 날과 상관없이 받은 횟수로 진행하는 방식 | — |
-| 하루 | 기기 현지 시간 00:00:00 ~ 23:59:59 | — |
-| 주기 | 1일째부터 7일째까지 한 바퀴 | — |
-| 칸 | 팝업의 7개 보상 자리(Slot1~7). 다음에 받을 칸은 `ClaimCount % 7 + 1`이다. | `NextDay` |
-| 출석 기록 | 계정마다 저장하는 마지막으로 받은 날짜와 총 횟수 | `AttendanceRecord`, `IReadOnlyAttendanceRecord` |
-| 마지막으로 받은 날짜 | 가장 최근에 보상을 받은 날짜, `yyyy-MM-dd` 형식 | `LastClaimDate` |
-| 총 횟수 | 지금까지 보상을 받은 횟수 | `ClaimCount` |
-| 오늘 날짜 | 규칙 판정에 쓰는 날짜. 매니저가 날짜 공급자에게 물어 엔티티에 넘긴다. | `IDateProvider`, `DeviceDateProvider` |
-| 보상 표 | 7일 동안 받을 재화 종류와 금액을 담은 기획 데이터 | `AttendanceRewardTableSO`, `AttendanceReward` |
-| 출석 수령 | 오늘 칸의 보상을 받는 사용자 동작 | `ClaimAttendanceUseCase` |
-| 재화 | 골드와 젬 | `Currency`, `CurrencyType.Gold`, `CurrencyType.Gem` |
-| 계정 | 로그인한 이메일로 구별하는 플레이어 | `Account` |
-| 출석 팝업 | 7칸과 받기 버튼이 있는 출석 화면 | `UI_AttendancePopup` |
-| 출석 버튼 | HUD에서 출석 팝업을 여는 버튼 | `UI_AttendanceButton` |
-| RedDot | 오늘 받을 보상이 남아 있음을 알리는 출석 버튼 위의 점 | `RedDot` |
+
+| 용어          | 뜻                                                         | 코드 이름                                               |
+| ----------- | --------------------------------------------------------- | --------------------------------------------------- |
+| 출석          | 하루에 한 번 출석 보상을 받는 것. 접속만 하고 받지 않은 날은 출석이 아니다.             | `AttendanceManager`                                 |
+| 누적 출석       | 빠진 날과 상관없이 받은 횟수로 진행하는 방식                                 | —                                                   |
+| 하루          | 기기 현지 시간 00:00:00 \~ 23:59:59                             | —                                                   |
+| 주기          | 1일째부터 7일째까지 한 바퀴                                          | —                                                   |
+| 칸           | 팝업의 7개 보상 자리(Slot1\~7). 다음에 받을 칸은 `ClaimCount % 7 + 1`이다. | `NextDay`                                           |
+| 출석 기록       | 계정마다 저장하는 마지막으로 받은 날짜와 총 횟수                               | `AttendanceRecord`, `IReadOnlyAttendanceRecord`     |
+| 마지막으로 받은 날짜 | 가장 최근에 보상을 받은 날짜, `yyyy-MM-dd` 형식                         | `LastClaimDate`                                     |
+| 총 횟수        | 지금까지 보상을 받은 횟수                                            | `ClaimCount`                                        |
+| 오늘 날짜       | 규칙 판정에 쓰는 날짜. 매니저가 날짜 공급자에게 물어 엔티티에 넘긴다.                  | `IDateProvider`, `DeviceDateProvider`               |
+| 보상 표        | 7일 동안 받을 재화 종류와 금액을 담은 기획 데이터                             | `AttendanceRewardTableSO`, `AttendanceReward`       |
+| 출석 수령       | 오늘 칸의 보상을 받는 사용자 동작                                       | `ClaimAttendanceUseCase`                            |
+| 재화          | 골드와 젬                                                     | `Currency`, `CurrencyType.Gold`, `CurrencyType.Gem` |
+| 계정          | 로그인한 이메일로 구별하는 플레이어                                       | `Account`                                           |
+| 출석 팝업       | 7칸과 받기 버튼이 있는 출석 화면                                       | `UI_AttendancePopup`                                |
+| 출석 버튼       | HUD에서 출석 팝업을 여는 버튼                                        | `UI_AttendanceButton`                               |
+| RedDot      | 오늘 받을 보상이 남아 있음을 알리는 출석 버튼 위의 점                           | `RedDot`                                            |
+
+
