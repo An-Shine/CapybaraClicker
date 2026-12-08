@@ -1,6 +1,6 @@
 ---
 name: tdd-red
-description: test-scenarios로 승인된 테스트 시나리오를 실패하는 NUnit EditMode 테스트로 바꾼다. 시그니처대로 빈 껍데기(stub)를 만들고, 새 테스트가 NotImplementedException으로 실패하는지 확인한다. "/tdd-red 1", "이슈 1 실패하는 테스트 만들어 줘", "레드 단계 해 줘" 같은 요청에 쓴다. 구현은 하지 않는다.
+description: test-scenarios로 승인된 테스트 시나리오를 실패하는 NUnit EditMode 테스트로 바꾼다. 시그니처대로 빈 껍데기(stub)를 만들고, 새 테스트가 NotImplementedException으로 실패하는지 확인한다. "/tdd-red fever 1", "피버 이슈 1 실패하는 테스트 만들어 줘", "레드 단계 해 줘" 같은 요청에 쓴다. 구현은 하지 않는다.
 ---
 
 # 실패하는 테스트 만들기 (tdd-red)
@@ -13,15 +13,15 @@ issue-{N}.md 읽기 → stub 만들기 → 시나리오를 테스트로 → Edit
 
 ## 입력
 
-- `$ARGUMENTS`: 이슈 번호. 예: `1`
-- 기능 이름을 함께 받을 수 있다. 예: `attendance 1`
-- 기능 이름이 없으면 `docs/features/*/issue-{N}.md`를 찾는다. 하나뿐이면 그 기능을 쓰고, 여러 개면 어느 기능인지 묻고 멈춘다.
+- `$ARGUMENTS`: 기능 이름과 이슈 번호. 기능 이름을 먼저 쓴다. 예: `fever 1`, `attendance 2`
+- 기능 이름은 `docs/features/` 아래 폴더 이름이다. 그 폴더가 없으면 있는 기능 폴더를 보여 주고 멈춘다.
+- 번호만 받으면(예: `1`) `docs/features/` 아래 기능 폴더가 하나일 때만 그 기능을 쓴다. 여럿이면 있는 기능 폴더를 보여 주고, `/tdd-red {기능} {N}`으로 다시 불러 달라고 알린 뒤 멈춘다.
 
 ## 시작 전 확인
 
 아래 가운데 하나라도 아니면 멈추고 알린다.
 
-- `issue-{N}.md`가 있다. 없으면 `/test-scenarios {N}`을 먼저 하라고 알린다.
+- `issue-{N}.md`가 있다. 없으면 `/test-scenarios {기능} {N}`을 먼저 하라고 알린다.
 - 상태가 「시나리오 승인」이다. 아니면 승인부터 받으라고 알린다.
 - 시그니처에 파일 자리가 적혀 있고, 테스트 파일 자리가 정해져 있다. 테스트 파일 자리가 없으면 `Assets/01_Script/Tests/Editor/{기능}/{대상 타입}Tests.cs`를 제안하고 승인을 받는다.
 
