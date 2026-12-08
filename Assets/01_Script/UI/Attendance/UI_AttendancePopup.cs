@@ -16,17 +16,69 @@ public class UI_AttendancePopup : MonoBehaviour
     [SerializeField] private Sprite _goldIcon;
     [SerializeField] private Sprite _gemIcon;
     [SerializeField] private Button _closeButton;
+    [SerializeField] private Button _claimButton;
+
+    private readonly ClaimAttendanceUseCase _claimUseCase = new ClaimAttendanceUseCase();
 
     private void Awake()
     {
         // 닫기 버튼 연결
         _closeButton.onClick.AddListener(Close);
+
+        // 받기 버튼 연결
+        _claimButton.onClick.AddListener(OnClaimClicked);
+    }
+
+    private void OnEnable()
+    {
+        // 출석 변경 이벤트 구독
+        AttendanceManager.Instance.OnAttendanceChanged += Refresh;
+    }
+
+    private void OnDisable()
+    {
+        // 출석 변경 이벤트 구독 해제
+        if (AttendanceManager.Instance != null)
+        {
+            AttendanceManager.Instance.OnAttendanceChanged -= Refresh;
+        }
     }
 
     private void OnDestroy()
     {
         // 닫기 버튼 연결 해제
         _closeButton.onClick.RemoveListener(Close);
+
+        // 받기 버튼 연결 해제
+        _claimButton.onClick.RemoveListener(OnClaimClicked);
+    }
+
+    private void OnClaimClicked()
+    {
+        // 유스케이스로 받기
+        _claimUseCase.Execute();
+    }
+
+    private void Refresh()
+    {
+        // 받은 칸 수, 받은 직후 7일째까지 끝낸 경우는 7칸 모두
+        IReadOnlyAttendanceRecord record = AttendanceManager.Instance.Record;
+        bool canClaim = AttendanceManager.Instance.CanClaim();
+        int checkedCount = record.ClaimCount % _checks.Length;
+        if (checkedCount == 0 && record.ClaimCount > 0 && !canClaim)
+        {
+            checkedCount = _checks.Length;
+        }
+
+        // 칸마다 Check와 Highlight 갱신, 강조는 받을 수 있을 때 다음 칸만
+        for (int i = 0; i < _checks.Length; i++)
+        {
+            _checks[i].SetActive(i < checkedCount);
+            _highlights[i].SetActive(canClaim && i == record.NextDay - 1);
+        }
+
+        // 받을 수 있을 때만 받기 버튼 켜기
+        _claimButton.gameObject.SetActive(canClaim);
     }
 
     public void Open()
@@ -39,6 +91,9 @@ public class UI_AttendancePopup : MonoBehaviour
 
         // 보상 표대로 칸마다 아이콘과 금액 그리기
         DrawRewards();
+
+        // 기록대로 Check, Highlight, 받기 버튼 그리기
+        Refresh();
     }
 
     public void Close()
@@ -72,11 +127,12 @@ public class UI_AttendancePopup : MonoBehaviour
         IReadOnlyList<AttendanceReward> rewards = AttendanceManager.Instance.Rewards;
         for (int i = 0; i < rewards.Count; i++)
         {
-            _coinImages[i].sprite = rewards[i].CurrencyType == CurrencyType.Gem ? _gemIcon : _goldIcon;
+            AttendanceReward reward = rewards[i];
+            _coinImages[i].sprite = reward.CurrencyType == CurrencyType.Gem ? _gemIcon : _goldIcon;
 
             // 프리팹 1일째 예시의 흐린 아이콘을 원래 색으로 되돌림
             _coinImages[i].color = Color.white;
-            _amountTexts[i].text = rewards[i].Amount.ToFormattedString();
+            _amountTexts[i].text = reward.Amount.ToFormattedString();
         }
     }
 }

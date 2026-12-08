@@ -1,7 +1,7 @@
 # 이슈 2. 오늘 보상 받기
 
 - 기준: [issues.md](issues.md) 이슈 2, [prd.md](prd.md)
-- 상태: REFACTOR 완료
+- 상태: REFACTOR 완료 (Play 대상 코드 구현됨, Play 확인 대기)
 - 테스트 파일: `Assets/01_Script/Tests/Editor/Attendance/AttendanceRecordTests.cs`
 - 이슈 1에서 승인된 `AttendanceReward`, `AttendanceRewardTableSO`, `AttendanceManager`, `UI_AttendancePopup`, `UI_AttendanceButton`은 다시 정하지 않고, 이번 이슈에서 더하는 멤버만 정한다.
 
@@ -170,19 +170,28 @@ issues.md 이슈 2의 「Play로 확인」 완료 조건이다. 테스트 시나
 | 시나리오 | OK | 정상 7, 경계 19, 예외 2, 이미 동작 0 |
 | Red | OK | 새 테스트 28개 중 28개 실패(구현 없음 28), 기존 55 통과 |
 | Green | OK | 1번째 시도, 실패 28 → 0, 전체 83 통과 |
-| 검증 | OK | EditMode 6/6 충족, Play 4개 코드 없음 |
-| Refactor | OK | 고칠 것 없음, 테스트 83 그대로 |
+| 화면 코드 | OK | IDateProvider, DeviceDateProvider, ClaimAttendanceUseCase, AttendanceManager 기록·이벤트, UI_AttendancePopup 받기·Check·Highlight. 시그니처 추가 0 |
+| 검증 | OK | EditMode 6/6 충족, Play 4/4 코드 있음 |
+| Refactor | OK | 고침 1(DrawRewards의 rewards[i] 한 번 읽기), 테스트 83 그대로 |
 | 커밋 | OK | 이 커밋 |
+
+### Editor 연결 (사람이 할 일)
+
+1. UI_AttendancePopup(프리팹 또는 씬 인스턴스)의 UI_AttendancePopup 컴포넌트 `_claimButton` 칸에 ClaimButton을 끌어 넣는다. 비어 있으면 Awake에서 NullReferenceException이 난다.
+2. GameScene의 AttendanceManager `_rewardTable`이 연결돼 있는지 확인한다(이슈 1에서 연결함).
+3. 프리팹과 씬을 저장한다.
 
 ### Play로 확인
 
-- [ ] (AC-7) 팝업을 열면 다음 칸(처음엔 1일째)에만 Highlight가 켜지고 ClaimButton이 켜져 있는지 본다 — 구현 필요(Play 대상)
-- [ ] (AC-8) ClaimButton을 누르면 HUD 골드나 젬이 그 칸 금액만큼 늘고, 그 칸 Check가 켜지고 Highlight가 꺼지며 ClaimButton이 꺼지는지 본다 — 구현 필요(Play 대상)
-- [ ] (AC-9) 받은 뒤 팝업을 닫고 다시 열어 받은 칸이 체크된 채이고 ClaimButton이 꺼져 있는지 본다 — 구현 필요(Play 대상)
-- [ ] (AC-10) 3일째 차례에서 받으면 젬이 5 늘고 골드는 그대로인지 본다 — 구현 필요(Play 대상)
+- [ ] (AC-7) 팝업을 열면 다음 칸(처음엔 1일째)에만 Highlight가 켜지고 ClaimButton이 켜져 있는지 본다
+- [ ] (AC-8) ClaimButton을 누르면 HUD 골드나 젬이 그 칸 금액만큼 늘고, 그 칸 Check가 켜지고 Highlight와 ClaimButton이 꺼지는지 본다
+- [ ] (AC-9) 받은 뒤 팝업을 닫고 다시 열어 받은 칸이 체크된 채이고 ClaimButton이 꺼져 있는지 본다
+- [ ] (AC-10) 3일째 차례에서 받으면 젬이 5 늘고 골드는 그대로인지 본다(기기 날짜를 하루씩 옮겨야 함)
+- [ ] (리팩터 뒤 다시 볼 것) 출석 버튼 → 팝업 → 7칸 아이콘과 금액
 
-구현 필요: IDateProvider, DeviceDateProvider, ClaimAttendanceUseCase 파일이 없고, AttendanceManager(기록, OnAttendanceChanged)와 UI_AttendancePopup(Highlight, Check, ClaimButton)의 이슈 2 멤버가 없다.
+참고: 기록은 아직 메모리에만 있다(저장은 다음 이슈 범위). Play를 다시 켜면 1일째부터 시작한다.
 
 검증 제안 시나리오(경계, 미반영):
 - [ ] [경계] AttendanceRecord.CanClaim — 12월 8일에 받은 기록에서 이전 해 12월 8일(2025년)로 물으면 false이다 (AC-3)
 - [ ] [경계] AttendanceRecord.TryClaim — 총 횟수 0, 날짜 없음인 기록에서 12월 8일에 받은 뒤 같은 날 다시 받으면 두 번째는 false이고 ClaimCount는 1 그대로이다 (AC-2)
+- [ ] [경계] AttendanceRecord.TryClaim — 총 횟수 7, 12월 8일에 받은 기록에서 12월 8일 23:59로 받으면 false이고 ClaimCount는 7 그대로이다 (AC-4)
