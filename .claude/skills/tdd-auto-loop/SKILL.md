@@ -1,6 +1,6 @@
 ---
 name: tdd-auto-loop
-description: 이슈 번호(또는 2-5 같은 범위)를 받아 시나리오 → Red → Green → 완료 조건 검증 → Refactor → 커밋을 사람에게 묻지 않고 끝까지 돌린다. 단계마다 서브에이전트를 따로 띄우고, 결과는 JSON으로만 받는다. 모호하거나 조건이 어긋나면 STOP하고 issue-{N}.md에 이유를 남긴다. Play 확인은 하지 않고 사람이 볼 목록으로 남긴다. "/tdd-auto-loop 2", "이슈 2~5 자동으로 돌려 줘" 같은 요청에 쓴다.
+description: 이슈 번호(또는 2-5 같은 범위)를 받아 시나리오 → Red → Green → 완료 조건 검증 → Refactor → 커밋을 사람에게 묻지 않고 끝까지 돌린다. 단계마다 서브에이전트를 따로 띄우고, 결과는 JSON으로만 받는다. 모호하거나 조건이 어긋나면 STOP하고 issue-{N}.md에 이유를 남긴다. Play 대상 코드는 구현하되, 씬·프리팹 연결과 Play 확인은 사람이 할 목록으로 남긴다. "/tdd-auto-loop 2", "이슈 2~5 자동으로 돌려 줘" 같은 요청에 쓴다.
 ---
 
 # TDD 자율 루프 (tdd-auto-loop)
@@ -16,7 +16,7 @@ description: 이슈 번호(또는 2-5 같은 범위)를 받아 시나리오 → 
 | 1. 시나리오 | `test-scenarios` Skill: 시그니처와 테스트 시나리오 | 한다 |
 | 2. Red | `tdd-red` Skill: 실패하는 테스트와 stub | 한다 |
 | 3. Green | `tdd-green` Skill: 테스트를 통과시키는 최소 구현 | 한다 |
-| 4. 화면 연결과 Play 확인 | 매니저·UI 연결, Editor 작업, Play로 보기 | **하지 않는다.** 목록으로 남긴다 |
+| 4. 화면 코드 구현 | Play 대상 코드(매니저·유스케이스·UI·저장소) 구현 | **코드는 한다.** 씬·프리팹 연결과 Play로 보기는 목록으로 남긴다 |
 | 5. 완료 조건 검증 | `ac-verifier` 에이전트 | 한다 |
 | 6. Refactor | `tdd-refactor` Skill | 한다 |
 | 7. 커밋 | 이번 이슈 파일만 커밋 | 한다(푸시는 하지 않는다) |
@@ -189,9 +189,48 @@ STOP 조건:
 - `needs_test_change` 또는 `test_files_modified`가 true(테스트를 고쳐야 통과함)
 - 이번 이슈 밖 파일을 바꿨다(`files_changed`가 시그니처 파일 자리 밖)
 
-## 4단계. 화면 연결과 Play 확인 — 하지 않는다
+## 4단계. 화면 코드 구현
 
-1단계 `play_acs`를 「Play로 확인」 목록에 모아 둔다. Editor 연결도 하지 않는다.
+「Play로 확인」 완료 조건을 채우는 코드를 서브에이전트가 직접 구현한다. 씬·프리팹·에셋 연결과 Play로 보기는 하지 않고 사람이 할 목록으로 남긴다.
+
+서브에이전트(`general-purpose`) 요청:
+
+```
+{기능} 이슈 {N}의 「Play로 확인」 완료 조건을 채우는 코드를 구현하라.
+- 읽을 것: docs/features/{기능}/issues.md 이슈 {N}, issue-{N}.md(시그니처, Play로 확인), prd.md, CLAUDE.md, .claude/rules/outgame.md 또는 ingame.md, 앞 이슈에서 만든 같은 기능 코드
+- 따를 패턴: Outgame/Upgrade(UpgradeManager, PurchaseUpgradeUseCase, PlayerPrefsUpgradeRepository), UI/Upgrade(UI_UpgradeItem). 저장소를 새로 만들면 add-repository Skill을 따른다.
+- 구현 대상: issue-{N}.md 시그니처 가운데 아직 NotImplementedException이거나 없는 매니저·유스케이스·UI·날짜 제공자·저장소, 그리고 Play 완료 조건이 요구하는 화면 동작
+- 승인된 public 시그니처는 바꾸지 않는다. 새 public 멤버가 꼭 필요하면 더하고 signature_additions에 적고, issue-{N}.md 시그니처 절에 덧붙인다.
+- 테스트 파일, 씬, 프리팹, 에셋(.asset), Assets/04_Animation은 고치지 않는다. 프리팹의 자식 이름은 그대로 쓰고, UI를 코드로 새로 만들지 않는다.
+- 같은 기능 폴더(Assets/01_Script/Outgame/{기능}, Assets/01_Script/UI/{기능}) 밖은 고치지 않는다. 꼭 필요하면 STOP한다.
+- 끝나면 재컴파일(오류 0), 린트(dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn), EditMode 테스트 전체 실행(실패 0)을 한다.
+- editor_wiring에 사람이 Editor에서 할 일을 순서대로 한 줄씩 적는다. 예: "UI_AttendancePopup 프리팹의 UI_AttendancePopup 컴포넌트 _claimButton 칸에 Window/ClaimButton을 끌어 넣는다"
+{자율 모드 문구}
+```
+
+JSON:
+
+```json
+{
+  "step": "play_impl",
+  "issue": 2,
+  "status": "OK",
+  "implemented": ["ClaimAttendanceUseCase.Execute", "UI_AttendancePopup 받기 버튼"],
+  "signature_additions": [],
+  "files_changed": ["Assets/01_Script/UI/Attendance/UI_AttendancePopup.cs"],
+  "editor_wiring": ["..."],
+  "tests_passed": 83,
+  "tests_failed": 0,
+  "stop_reason": null
+}
+```
+
+STOP 조건:
+- `tests_failed`가 1 이상, 컴파일 오류, 린트 실패
+- 테스트 파일, 씬, 프리팹, 에셋이나 기능 폴더 밖 파일을 바꿨다
+- 승인된 public 시그니처를 바꿨다
+
+Play 완료 조건(`play_acs`)과 `editor_wiring`은 「Play로 확인」 목록에 모아 둔다.
 
 ## 5단계. 완료 조건 검증
 
@@ -200,7 +239,7 @@ STOP 조건:
 ```
 {기능} 이슈 {N}을 검증하라. 너의 정의대로 검증하되, 출력은 아래 JSON 한 블록만 쓴다.
 verdict: EditMode 조건은 met / partial / unmet, Play 조건은 code_present / code_missing.
-Play 조건은 코드가 없어도(stub) STOP 사유가 아니다. play_check에 사람이 Play에서 볼 것을 한 줄로 적는다.
+Play 조건은 4단계에서 구현됐어야 한다. 코드가 그 조건의 뜻을 하는지 보고, play_check에 사람이 Play에서 볼 것을 한 줄로 적는다.
 {자율 모드 문구}
 ```
 
@@ -213,7 +252,7 @@ JSON:
   "status": "OK",
   "acs": [
     { "id": "AC-1", "kind": "EditMode", "verdict": "met", "evidence": "AttendanceRecordTests.같은_날_두_번_받으면_false를_돌려준다 / AttendanceRecord.cs:41", "play_check": null },
-    { "id": "AC-3", "kind": "Play", "verdict": "code_missing", "evidence": "UI_AttendancePopup.Claim이 stub", "play_check": "받기 버튼을 누르면 오늘 칸에 체크가 켜지는지 본다" }
+    { "id": "AC-3", "kind": "Play", "verdict": "code_present", "evidence": "UI_AttendancePopup.cs:58 받기 버튼 → ClaimAttendanceUseCase.Execute", "play_check": "받기 버튼을 누르면 오늘 칸에 체크가 켜지는지 본다" }
   ],
   "boundary_gaps": [],
   "suggested_scenarios": [],
@@ -224,6 +263,7 @@ JSON:
 STOP 조건:
 - EditMode 조건 가운데 `partial`이나 `unmet`이 하나라도 있다(「완료 조건이 충족되지 않는다」). `suggested_scenarios`를 STOP 절에 함께 적는다.
 - `acs`에 issues.md의 완료 조건이 빠졌다
+- Play 조건 가운데 `code_missing`이 하나라도 있다(4단계가 빠뜨림)
 
 ## 6단계. Refactor
 
@@ -262,7 +302,7 @@ STOP 조건:
 
 ## 7단계. 커밋 (이 세션이 직접)
 
-- 1·2·3·6단계 JSON의 `signature_files`, `test_file`, `files_changed`를 합친 파일과 각 `.meta`, `issue-{N}.md`만 `git add`한다. `git add .`나 `-A`는 쓰지 않는다.
+- 1·2·3·4·6단계 JSON의 `signature_files`, `test_file`, `files_changed`를 합친 파일과 각 `.meta`, `issue-{N}.md`만 `git add`한다. `git add .`나 `-A`는 쓰지 않는다.
 - `git status --short`에 그 밖의 변경이 남아 있으면 커밋하지 않고 STOP한다(이번 이슈 밖 파일이 바뀐 것이다).
 - 메시지: `feat: 출석 이슈 {N} {이슈 제목}`. 본문에 단계별 결과 한 줄씩과 Co-Authored-By 줄을 붙인다.
 - 푸시하지 않는다.
@@ -274,7 +314,7 @@ STOP 조건: 커밋할 파일 밖의 변경이 남아 있음, 커밋 실패(훅 
 - 1단계(시나리오)에서 시그니처만 정하고 시나리오 수 STOP 조건은 보지 않는다.
 - 2·3단계를 건너뛰고 `[Red] 건너뜀(EditMode 조건 없음)`, `[Green] 건너뜀`으로 쓴다.
 - 5단계 검증은 Play 조건의 `play_check`만 받는다.
-- 이 루프는 Play 대상 코드를 구현하지 않는다. 모든 완료 조건을 「Play로 확인」 목록에 남기고, 「구현 필요(Play 대상)」로 표시한다.
+- 4단계(화면 코드 구현)는 그대로 한다. 모든 완료 조건을 「Play로 확인」 목록에 남긴다.
 
 ## STOP일 때
 
@@ -302,13 +342,18 @@ STOP 조건: 커밋할 파일 밖의 변경이 남아 있음, 커밋 실패(훅 
 | 시나리오 | OK | 정상 4, 경계 5, 예외 3, 이미 동작 1 |
 | Red | OK | 새 테스트 12개 중 11개 실패(구현 없음 9, 아직 안 함 2) |
 | Green | OK | 2번째 시도, 실패 11 → 0 |
+| 화면 코드 | OK | 구현 3, 시그니처 추가 0 |
 | 검증 | OK | EditMode 4/4 충족, Play 3개 |
 | Refactor | OK | 고침 2, 건너뜀 1 |
 | 커밋 | OK | a1b2c3d |
 
+### Editor 연결 (사람이 할 일)
+
+1. (4단계 editor_wiring을 순서대로)
+
 ### Play로 확인
 
-- [ ] (AC-3) 받기 버튼을 누르면 오늘 칸에 체크가 켜지는지 본다 — 구현 필요(Play 대상)
+- [ ] (AC-3) 받기 버튼을 누르면 오늘 칸에 체크가 켜지는지 본다
 - [ ] (리팩터 뒤 다시 볼 것) 출석 버튼 → 팝업 → 7칸 아이콘과 금액
 ```
 
