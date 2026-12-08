@@ -22,6 +22,12 @@ public class UI_AttendanceButton : MonoBehaviour
         _started = true;
         Subscribe();
         Refresh();
+
+        // 받을 보상이 있으면 팝업 열기
+        if (AttendanceManager.Instance.CanClaim())
+        {
+            _popup.Open();
+        }
     }
 
     private void OnEnable()
