@@ -41,6 +41,18 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         return true;
     }
 
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 앱에서 벗어날 때는 아무것도 하지 않음
+        if (!hasFocus)
+        {
+            return;
+        }
+
+        // 복귀하면 날짜가 바뀌었을 수 있어 구독자가 다시 판정하도록 알림
+        OnAttendanceChanged?.Invoke();
+    }
+
     protected override void OnAwake()
     {
         // 표가 없으면 시작할 수 없음
