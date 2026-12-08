@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -17,6 +18,9 @@ public class UI_AttendancePopup : MonoBehaviour
     [SerializeField] private Sprite _gemIcon;
     [SerializeField] private Button _closeButton;
     [SerializeField] private Button _claimButton;
+
+    // 팝업을 닫은 뒤 한 번 호출되는 이벤트
+    public event Action OnClosed;
 
     private readonly ClaimAttendanceUseCase _claimUseCase = new ClaimAttendanceUseCase();
 
@@ -117,6 +121,9 @@ public class UI_AttendancePopup : MonoBehaviour
 
         // 팝업 끄기
         gameObject.SetActive(false);
+
+        // 닫힘 알림
+        OnClosed?.Invoke();
     }
 
     private void HideExampleState()
