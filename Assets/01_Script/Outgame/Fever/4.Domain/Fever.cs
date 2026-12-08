@@ -4,7 +4,9 @@ using System;
 public class Fever : IReadOnlyFever
 {
     private readonly int _clicksToFever;
+    private readonly float _duration;
     private readonly float _damageMultiplier;
+    private float _remaining;
     private int _charge;
     private bool _isActive;
 
@@ -27,6 +29,7 @@ public class Fever : IReadOnlyFever
         }
 
         _clicksToFever = clicksToFever;
+        _duration = duration;
         _damageMultiplier = damageMultiplier;
     }
 
@@ -54,6 +57,38 @@ public class Fever : IReadOnlyFever
         if (_charge >= _clicksToFever)
         {
             _isActive = true;
+            _remaining = _duration;
+            _charge = 0;
+        }
+
+        return true;
+    }
+
+    // 피버 중이면 남은 시간 비율, 아니면 0
+    public float RemainingRatio => _isActive ? _remaining / _duration : 0f;
+
+    public bool Tick(float deltaTime)
+    {
+        // 음수와 NaN 막음
+        if (!(deltaTime >= 0f))
+        {
+            throw new ArgumentOutOfRangeException(nameof(deltaTime), deltaTime, "경과 시간은 0 이상이어야 한다.");
+        }
+
+        // 피버가 아니면 흐르지 않음
+        if (!_isActive)
+        {
+            return false;
+        }
+
+        // 남은 시간 줄임
+        _remaining -= deltaTime;
+
+        // 0 이하가 되면 피버 끝
+        if (_remaining <= 0f)
+        {
+            _remaining = 0f;
+            _isActive = false;
             _charge = 0;
         }
 

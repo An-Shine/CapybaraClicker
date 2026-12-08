@@ -19,6 +19,14 @@ public class FeverTests
         return fever;
     }
 
+    // 피버가 막 켜진 피버를 만드는 도우미
+    private static Fever CreateActive()
+    {
+        Fever fever = CreateCharged(Clicks);
+        Assert.That(fever.IsActive, Is.True, "준비: 피버가 켜져 있어야 함");
+        return fever;
+    }
+
     [Test]
     public void 클릭_수_30으로_새로_만들면_Charge는_0이다()
     {
@@ -251,5 +259,246 @@ public class FeverTests
     {
         // 실행·확인: 예외 확인
         Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(Clicks, Duration, float.NaN));
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever의_RemainingRatio는_1이다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 확인: 결과 확인
+        Assert.That(fever.RemainingRatio, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_5를_부르면_RemainingRatio는_0점5다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(5f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.RemainingRatio, Is.EqualTo(0.5f));
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_5를_부르면_IsActive는_true다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(5f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_5가_true를_돌려준다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        bool result = fever.Tick(5f);
+
+        // 확인: 결과 확인
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_10을_부르면_IsActive는_false다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(10f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_10을_부르면_DamageMultiplier는_1이다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(10f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_10을_부르면_Charge는_0이다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(10f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.Charge, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_15를_부르면_IsActive는_false다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(15f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_15를_부르면_RemainingRatio는_0이다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(15f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.RemainingRatio, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_0을_부르면_IsActive는_true다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(0f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_0을_부르면_RemainingRatio는_1이다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(0f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.RemainingRatio, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_9점99를_부르면_아직_IsActive는_true다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+
+        // 실행: 시간 흘리기
+        fever.Tick(9.99f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    [Test]
+    public void 피버가_끝난_Fever에서_AddClick을_부르면_Charge는_1이다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateActive();
+        fever.Tick(Duration);
+        Assert.That(fever.IsActive, Is.False, "준비: 피버가 끝나 있어야 함");
+
+        // 실행: 시간 흘리기
+        fever.AddClick();
+
+        // 확인: 결과 확인
+        Assert.That(fever.Charge, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 피버가_아닌_Fever의_RemainingRatio는_0이다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateCharged(5);
+
+        // 확인: 결과 확인
+        Assert.That(fever.RemainingRatio, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void 피버가_아닌_5칸_Fever에서_Tick_3을_부르면_false를_돌려준다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateCharged(5);
+        Assert.That(fever.Charge, Is.EqualTo(5), "준비: 5칸이어야 함");
+        Assert.That(fever.IsActive, Is.False, "준비: 피버가 아니어야 함");
+
+        // 실행: 시간 흘리기
+        bool result = fever.Tick(3f);
+
+        // 확인: 결과 확인
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void 피버가_아닌_5칸_Fever에서_Tick_3을_부른_뒤에도_Charge는_5다()
+    {
+        // 준비: 피버 상태 만들기
+        Fever fever = CreateCharged(5);
+        Assert.That(fever.Charge, Is.EqualTo(5), "준비: 5칸이어야 함");
+        Assert.That(fever.IsActive, Is.False, "준비: 피버가 아니어야 함");
+
+        // 실행: 시간 흘리기
+        fever.Tick(3f);
+
+        // 확인: 결과 확인
+        Assert.That(fever.Charge, Is.EqualTo(5));
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_음수를_부르면_ArgumentOutOfRangeException이_난다()
+    {
+        // 준비: 피버 켜기
+        Fever fever = CreateActive();
+
+        // 실행·확인: 예외 확인
+        Assert.Throws<ArgumentOutOfRangeException>(() => fever.Tick(-1f));
+    }
+
+    [Test]
+    public void 피버가_막_켜진_Fever에서_Tick_NaN을_부르면_ArgumentOutOfRangeException이_난다()
+    {
+        // 준비: 피버 켜기
+        Fever fever = CreateActive();
+
+        // 실행·확인: 예외 확인
+        Assert.Throws<ArgumentOutOfRangeException>(() => fever.Tick(float.NaN));
+    }
+
+    [Test]
+    public void Tick_음수가_예외를_낸_뒤에도_RemainingRatio는_1이고_IsActive는_true다()
+    {
+        // 준비: 피버 켜기
+        Fever fever = CreateActive();
+
+        // 실행: 음수 Tick 시도
+        try { fever.Tick(-1f); } catch (ArgumentOutOfRangeException) { }
+
+        // 확인: 상태가 그대로인지 확인
+        Assert.That(new object[] { fever.RemainingRatio, fever.IsActive }, Is.EqualTo(new object[] { 1f, true }));
     }
 }

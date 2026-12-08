@@ -47,12 +47,12 @@ public class UI_FeverGauge : MonoBehaviour
 
     private void Refresh(IReadOnlyFever fever)
     {
-        // 피버 중이면 배너와 피버 그림, 가득 찬 게이지, MAX! 표시
+        // 피버 중이면 배너와 피버 그림, 남은 시간 비율, MAX! 표시
         if (fever.IsActive)
         {
             _banner.SetActive(true);
             _fill.sprite = _feverFillSprite;
-            _fill.fillAmount = 1f;
+            _fill.fillAmount = fever.RemainingRatio;
             _percent.text = "MAX!";
             return;
         }

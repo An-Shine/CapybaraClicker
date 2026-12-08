@@ -25,6 +25,15 @@ public class FeverManager : SingletonBehaviour<FeverManager>
         }
     }
 
+    private void Update()
+    {
+        // 게임 시간으로 피버를 줄이고 바뀐 상태를 알림
+        if (_fever.Tick(Time.deltaTime))
+        {
+            OnFeverChanged?.Invoke(_fever);
+        }
+    }
+
     protected override void OnAwake()
     {
         // 표가 없으면 시작할 수 없음
