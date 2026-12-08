@@ -55,8 +55,22 @@ public class UI_AttendancePopup : MonoBehaviour
 
     private void OnClaimClicked()
     {
-        // 유스케이스로 받기
-        _claimUseCase.Execute();
+        // 유스케이스로 받기, 실패하면 연출 없이 끝냄
+        if (!_claimUseCase.Execute())
+        {
+            return;
+        }
+
+        // 받기에 성공했을 때만 연출 켜기
+        ShowClaimEffect();
+    }
+
+    private void ShowClaimEffect()
+    {
+        // 받기 연출 켜기
+        _confetti.SetActive(true);
+        _fxGlow.SetActive(true);
+        _fxRays.SetActive(true);
     }
 
     private void Refresh()
@@ -98,6 +112,9 @@ public class UI_AttendancePopup : MonoBehaviour
 
     public void Close()
     {
+        // 받기 연출 끄기
+        HideClaimEffect();
+
         // 팝업 끄기
         gameObject.SetActive(false);
     }
@@ -105,9 +122,7 @@ public class UI_AttendancePopup : MonoBehaviour
     private void HideExampleState()
     {
         // 받기 연출 끄기
-        _confetti.SetActive(false);
-        _fxGlow.SetActive(false);
-        _fxRays.SetActive(false);
+        HideClaimEffect();
 
         // 칸마다 받은 표시와 강조 끄기
         foreach (GameObject check in _checks)
@@ -119,6 +134,14 @@ public class UI_AttendancePopup : MonoBehaviour
         {
             highlight.SetActive(false);
         }
+    }
+
+    private void HideClaimEffect()
+    {
+        // 연출 오브젝트 끄기
+        _confetti.SetActive(false);
+        _fxGlow.SetActive(false);
+        _fxRays.SetActive(false);
     }
 
     private void DrawRewards()
