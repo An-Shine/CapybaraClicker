@@ -95,6 +95,7 @@ public void 총_횟수_7에서_다음_날_받으면_다음_칸은_1이다()
 
 - `// 준비:`, `// 실행:`, `// 확인:` 주석을 단다. 예외 테스트처럼 실행과 확인이 한 줄이면 `// 실행·확인:`으로 쓴다.
 - 확인은 `Assert.That(..., Is.EqualTo(...))`, `Is.True`, `Is.False`, 예외는 `Assert.Throws<예외타입>(() => ...)`를 쓴다.
+- Unity의 NUnit에는 `Assert.Multiple`이 없다. 여러 값을 한 번에 확인해야 하면 값을 목록에 모아 `Assert.That(list, Has.None.Null)`처럼 한 번에 확인한다.
 - 시나리오가 말하는 것 하나만 확인한다.
 - 날짜·시간은 `DateTime.Now`를 쓰지 않고 상수나 고정 값으로 넘긴다.
 - 직렬화 전용 필드는 `UpgradeTests.CreateSpec`처럼 리플렉션 도우미로 넣는다. `CreateInstance`로 만든 SO는 `[TearDown]`에서 `Object.DestroyImmediate`로 지운다.
