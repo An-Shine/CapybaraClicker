@@ -9,6 +9,7 @@ public class UI_FeverGauge : MonoBehaviour
     [SerializeField] private TMP_Text _percent;
     [SerializeField] private GameObject _banner;
     [SerializeField] private Sprite _normalFillSprite;
+    [SerializeField] private Sprite _feverFillSprite;
 
     private bool _started;
 
@@ -46,6 +47,16 @@ public class UI_FeverGauge : MonoBehaviour
 
     private void Refresh(IReadOnlyFever fever)
     {
+        // 피버 중이면 배너와 피버 그림, 가득 찬 게이지, MAX! 표시
+        if (fever.IsActive)
+        {
+            _banner.SetActive(true);
+            _fill.sprite = _feverFillSprite;
+            _fill.fillAmount = 1f;
+            _percent.text = "MAX!";
+            return;
+        }
+
         // 평소 그림과 채움 비율
         _fill.sprite = _normalFillSprite;
         _fill.fillAmount = fever.ChargeRatio;

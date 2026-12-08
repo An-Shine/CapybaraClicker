@@ -13,6 +13,9 @@ public class FeverManager : SingletonBehaviour<FeverManager>
 
     public IReadOnlyFever Fever => _fever;
 
+    // 피버 중이면 배율, 아니면 1
+    public float DamageMultiplier => _fever.DamageMultiplier;
+
     public void AddClick()
     {
         // 상태가 바뀌었을 때만 알림

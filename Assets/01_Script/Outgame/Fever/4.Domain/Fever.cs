@@ -4,7 +4,9 @@ using System;
 public class Fever : IReadOnlyFever
 {
     private readonly int _clicksToFever;
+    private readonly float _damageMultiplier;
     private int _charge;
+    private bool _isActive;
 
     public Fever(int clicksToFever, float duration, float damageMultiplier)
     {
@@ -25,25 +27,36 @@ public class Fever : IReadOnlyFever
         }
 
         _clicksToFever = clicksToFever;
+        _damageMultiplier = damageMultiplier;
     }
 
     public int Charge => _charge;
 
     public float ChargeRatio => (float)_charge / _clicksToFever;
 
-    // 이슈 2에서 피버 발동을 더할 때까지 항상 꺼짐
-    public bool IsActive => false;
+    public bool IsActive => _isActive;
+
+    // 피버 중이면 배율, 아니면 1
+    public float DamageMultiplier => _isActive ? _damageMultiplier : 1f;
 
     public bool AddClick()
     {
-        // 꽉 찬 게이지는 그대로 둠
-        if (_charge >= _clicksToFever)
+        // 피버 중에는 채우지 않음
+        if (_isActive)
         {
             return false;
         }
 
         // 한 칸 채움
         _charge++;
+
+        // 클릭 수에 닿으면 피버를 켜고 게이지 비움
+        if (_charge >= _clicksToFever)
+        {
+            _isActive = true;
+            _charge = 0;
+        }
+
         return true;
     }
 }

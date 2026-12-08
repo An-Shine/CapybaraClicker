@@ -96,7 +96,7 @@ public class FeverTests
     }
 
     [Test]
-    public void 클릭_수_30_29칸에서_AddClick을_부르면_Charge_30_ChargeRatio_1_IsActive_false다()
+    public void 클릭_수_30_29칸에서_AddClick을_부르면_Charge_0_ChargeRatio_0_IsActive_true다()
     {
         // 준비: 29칸 피버 생성
         Fever fever = CreateCharged(29);
@@ -106,14 +106,15 @@ public class FeverTests
 
         // 확인: 값들을 모아 한 번에 확인
         object[] actual = { fever.Charge, fever.ChargeRatio, fever.IsActive };
-        Assert.That(actual, Is.EqualTo(new object[] { 30, 1f, false }));
+        Assert.That(actual, Is.EqualTo(new object[] { 0, 0f, true }));
     }
 
     [Test]
-    public void 삼십칸에서_AddClick을_부르면_false를_돌려준다()
+    public void 피버_중에_AddClick을_부르면_false를_돌려준다()
     {
-        // 준비: 꽉 찬 피버 생성
+        // 준비: 피버가 켜진 피버 생성
         Fever fever = CreateCharged(30);
+        Assert.That(fever.IsActive, Is.True, "준비: 피버가 켜져 있어야 함");
 
         // 실행: 클릭 더하기
         bool result = fever.AddClick();
@@ -123,9 +124,9 @@ public class FeverTests
     }
 
     [Test]
-    public void 삼십칸에서_AddClick을_부른_뒤에도_Charge는_30이고_IsActive는_false다()
+    public void 피버_중에_AddClick을_부른_뒤에도_Charge는_0이고_IsActive는_true다()
     {
-        // 준비: 꽉 찬 피버 생성
+        // 준비: 피버가 켜진 피버 생성
         Fever fever = CreateCharged(30);
 
         // 실행: 클릭 더하기
@@ -133,7 +134,53 @@ public class FeverTests
 
         // 확인: 값들을 모아 한 번에 확인
         object[] actual = { fever.Charge, fever.IsActive };
-        Assert.That(actual, Is.EqualTo(new object[] { 30, false }));
+        Assert.That(actual, Is.EqualTo(new object[] { 0, true }));
+    }
+
+    [Test]
+    public void 피버가_아닌_Fever에서_DamageMultiplier는_1이다()
+    {
+        // 준비: 새 피버 생성
+        Fever fever = new Fever(Clicks, Duration, Multiplier);
+
+        // 확인: 배율이 1인지 확인
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void 피버_중인_Fever에서_DamageMultiplier는_2다()
+    {
+        // 준비: 피버가 켜진 피버 생성
+        Fever fever = CreateCharged(30);
+
+        // 확인: 배율이 2인지 확인
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2f));
+    }
+
+    [Test]
+    public void 클릭_수_30_28칸에서_AddClick을_부르면_IsActive는_false다()
+    {
+        // 준비: 28칸 피버 생성
+        Fever fever = CreateCharged(28);
+
+        // 실행: 클릭 더하기
+        fever.AddClick();
+
+        // 확인: 피버가 아닌지 확인
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void 클릭_수_1인_Fever에서_AddClick을_한_번_부르면_IsActive는_true다()
+    {
+        // 준비: 클릭 수 1 피버 생성
+        Fever fever = new Fever(1, Duration, Multiplier);
+
+        // 실행: 클릭 더하기
+        fever.AddClick();
+
+        // 확인: 피버가 켜졌는지 확인
+        Assert.That(fever.IsActive, Is.True);
     }
 
     [Test]

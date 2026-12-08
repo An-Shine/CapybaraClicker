@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 클릭으로 맞는 카피바라, 맞으면 대미지만큼 골드를 올리고 붙어 있는 연출을 모두 재생
+// 클릭으로 맞는 카피바라, 맞으면 피버 배율을 곱한 대미지만큼 골드를 올리고 붙어 있는 연출을 모두 재생
 [RequireComponent(typeof(FeedbackContainer))]
 public class Capybara : MonoBehaviour
 {
@@ -20,10 +20,13 @@ public class Capybara : MonoBehaviour
             return;
         }
 
-        // 대미지만큼 골드를 올림
-        CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, clickInfo.Damage));
+        // 피버 배율을 곱한 대미지 계산
+        var damage = clickInfo.Damage * FeverManager.Instance.DamageMultiplier;
 
-        // 받은 클릭 정보로 연출을 모두 재생
-        _feedbackContainer.PlayAll(clickInfo);
+        // 곱한 대미지만큼 골드를 올림
+        CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, damage));
+
+        // 곱한 대미지를 담은 클릭 정보로 연출을 모두 재생
+        _feedbackContainer.PlayAll(new ClickInfo(damage, clickInfo.HitPosition, clickInfo.ClickType));
     }
 }
