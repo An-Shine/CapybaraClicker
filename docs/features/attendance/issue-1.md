@@ -1,7 +1,7 @@
 # 이슈 1. 출석 팝업 열기와 7일 보상 표시
 
 - 기준: [issues.md](issues.md) 이슈 1, [prd.md](prd.md)
-- 상태: GREEN 확인
+- 상태: REFACTOR 완료
 - 테스트 파일: `Assets/01_Script/Tests/Editor/Attendance/AttendanceRewardTableTests.cs`
 
 ## 시그니처
@@ -118,6 +118,15 @@ public class UI_AttendanceButton : MonoBehaviour
 - [x] [예외] AttendanceRewardTableSO.TryValidate — 2일째 재화가 CurrencyType.Count이면 error에 「2일째」가 들어 있다
 - [x] [예외] AttendanceRewardTableSO.TryValidate — 4일째 줄이 null이면 false를 돌려준다
 
+### AttendanceRewardTableSO — ac-verifier 검증 뒤 더함
+- [x] [예외] AttendanceRewardTableSO.TryValidate — 4일째 줄이 null이면 error에 「4일째」가 들어 있다 (AC-4, AC-9)
+- [x] [예외] AttendanceRewardTableSO.TryValidate — 5일째 금액이 -100이면 error에 「5일째」가 들어 있다 (AC-4)
+- [x] [예외] AttendanceRewardTableSO.TryValidate — 5일째 금액이 NaN이면 error에 「5일째」가 들어 있다 (AC-4)
+- [x] [예외] AttendanceRewardTableSO.TryValidate — 5일째 금액이 무한대이면 error에 「5일째」가 들어 있다 (AC-4)
+- [x] [경계] AttendanceRewardTableSO.TryValidate — 2일째 금액이 0이고 5일째 금액이 -1이면 error에 「2일째」가 들어 있다 (AC-4)
+- [x] [예외] AttendanceRewardTableSO.TryValidate — 2일째 재화가 CurrencyType 범위 밖 값 99이면 false를 돌려준다 (AC-1)
+- [x] [경계] AttendanceRewardTableSO.TryValidate — 6줄, 3일째 금액 0, 2일째 재화 Count, 4일째 null 가운데 어느 경우든 실패하면 error는 비어 있지 않다 (AC-2, AC-3, AC-4)
+
 ## Play로 확인
 
 issues.md 이슈 1의 「Play로 확인」 완료 조건이다. 테스트 시나리오로 만들지 않는다.
@@ -132,10 +141,10 @@ issues.md 이슈 1의 「Play로 확인」 완료 조건이다. 테스트 시나
 
 | 완료 조건 | 확인 방법 | 시나리오 |
 | --- | --- | --- |
-| AC-1 7줄, 골드나 젬, 금액 0 초과면 통과 | EditMode | TryValidate 정상 2개 |
-| AC-2 6줄이면 실패, 줄 수를 알림 | EditMode | TryValidate 경계 2개 |
+| AC-1 7줄, 골드나 젬, 금액 0 초과면 통과 | EditMode | TryValidate 정상 2개, 예외 1개(범위 밖 재화) |
+| AC-2 6줄이면 실패, 줄 수를 알림 | EditMode | TryValidate 경계 3개 |
 | AC-3 8줄이면 실패, 줄 수를 알림 | EditMode | TryValidate 경계 2개 |
-| AC-4 금액 0 이하 줄이면 실패, 그 줄을 알림 | EditMode | TryValidate 경계 2개, 예외 1개 |
+| AC-4 금액 0 이하 줄이면 실패, 그 줄을 알림 | EditMode | TryValidate 경계 4개, 예외 5개 |
 | AC-5 버튼으로 팝업 열기 | Play | 「Play로 확인」 |
 | AC-6 7칸 아이콘과 금액 | Play | 「Play로 확인」 |
 | AC-7 시작할 때 연출과 예시 상태 끄기 | Play | 「Play로 확인」 |

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,6 +13,7 @@ public class AttendanceRewardTableSO : ScriptableObject
 
     public bool TryValidate(out string error)
     {
+        // 오류 문구 비움
         error = null;
 
         // 줄 수 확인
@@ -26,20 +26,24 @@ public class AttendanceRewardTableSO : ScriptableObject
         // 줄마다 재화 종류와 금액 확인
         for (int i = 0; i < _rewards.Count; i++)
         {
-            if (_rewards[i] == null)
+            AttendanceReward reward = _rewards[i];
+            int day = i + 1;
+
+            if (reward == null)
             {
+                error = $"{day}일째 줄이 비어 있다. 재화와 금액을 넣어야 한다.";
                 return false;
             }
 
-            if (_rewards[i].CurrencyType != CurrencyType.Gold && _rewards[i].CurrencyType != CurrencyType.Gem)
+            if (reward.CurrencyType != CurrencyType.Gold && reward.CurrencyType != CurrencyType.Gem)
             {
-                error = $"{i + 1}일째 재화가 {_rewards[i].CurrencyType}이다. 골드나 젬이어야 한다.";
+                error = $"{day}일째 재화가 {reward.CurrencyType}이다. 골드나 젬이어야 한다.";
                 return false;
             }
 
-            if (double.IsNaN(_rewards[i].Amount) || double.IsInfinity(_rewards[i].Amount) || _rewards[i].Amount <= 0)
+            if (!double.IsFinite(reward.Amount) || reward.Amount <= 0)
             {
-                error = $"{i + 1}일째 금액이 {_rewards[i].Amount}이다. 0보다 큰 유한한 수여야 한다.";
+                error = $"{day}일째 금액이 {reward.Amount}이다. 0보다 큰 유한한 수여야 한다.";
                 return false;
             }
         }

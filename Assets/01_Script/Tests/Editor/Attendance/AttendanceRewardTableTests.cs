@@ -286,6 +286,113 @@ public class AttendanceRewardTableTests
         Assert.That(result, Is.False);
     }
 
+    [Test]
+    public void 표의_4일째_줄이_null이면_error에_4일째가_들어_있다()
+    {
+        // 준비: 4일째 줄을 null로 바꾼 표 생성
+        AttendanceRewardTableSO table = CreateTableWithDay(4, null);
+
+        // 실행: 표 검사
+        table.TryValidate(out string error);
+
+        // 확인: 오류 문구에 4일째가 있는지 확인
+        Assert.That(error, Does.Contain("4일째"));
+    }
+
+    [Test]
+    public void 표의_5일째_금액이_마이너스_100이면_error에_5일째가_들어_있다()
+    {
+        // 준비: 5일째를 골드 -100으로 바꾼 표 생성
+        AttendanceRewardTableSO table = CreateTableWithDay(5, CreateReward(CurrencyType.Gold, -100));
+
+        // 실행: 표 검사
+        table.TryValidate(out string error);
+
+        // 확인: 오류 문구에 5일째가 있는지 확인
+        Assert.That(error, Does.Contain("5일째"));
+    }
+
+    [Test]
+    public void 표의_5일째_금액이_NaN이면_error에_5일째가_들어_있다()
+    {
+        // 준비: 5일째를 골드 NaN으로 바꾼 표 생성
+        AttendanceRewardTableSO table = CreateTableWithDay(5, CreateReward(CurrencyType.Gold, double.NaN));
+
+        // 실행: 표 검사
+        table.TryValidate(out string error);
+
+        // 확인: 오류 문구에 5일째가 있는지 확인
+        Assert.That(error, Does.Contain("5일째"));
+    }
+
+    [Test]
+    public void 표의_5일째_금액이_무한대이면_error에_5일째가_들어_있다()
+    {
+        // 준비: 5일째를 골드 무한대로 바꾼 표 생성
+        AttendanceRewardTableSO table = CreateTableWithDay(5, CreateReward(CurrencyType.Gold, double.PositiveInfinity));
+
+        // 실행: 표 검사
+        table.TryValidate(out string error);
+
+        // 확인: 오류 문구에 5일째가 있는지 확인
+        Assert.That(error, Does.Contain("5일째"));
+    }
+
+    [Test]
+    public void 표의_2일째_금액이_0이고_5일째_금액이_마이너스_1이면_error에_2일째가_들어_있다()
+    {
+        // 준비: 2일째를 골드 0, 5일째를 골드 -1로 바꾼 표 생성
+        List<AttendanceReward> rewards = CreateCorrectRewards();
+        rewards[1] = CreateReward(CurrencyType.Gold, 0);
+        rewards[4] = CreateReward(CurrencyType.Gold, -1);
+        AttendanceRewardTableSO table = CreateTable(rewards);
+
+        // 실행: 표 검사
+        table.TryValidate(out string error);
+
+        // 확인: 첫 번째로 틀린 2일째를 알리는지 확인
+        Assert.That(error, Does.Contain("2일째"));
+    }
+
+    [Test]
+    public void 표의_2일째_재화가_CurrencyType_범위_밖_값_99이면_false를_돌려준다()
+    {
+        // 준비: 2일째 재화를 범위 밖 값 99로 바꾼 표 생성
+        AttendanceRewardTableSO table = CreateTableWithDay(2, CreateReward((CurrencyType)99, 100));
+
+        // 실행: 표 검사
+        bool result = table.TryValidate(out _);
+
+        // 확인: 실패인지 확인
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void 표가_6줄_3일째_금액_0_2일째_재화_Count_4일째_null_가운데_어느_경우든_실패하면_error는_비어_있지_않다()
+    {
+        // 준비: 6줄 표, 3일째 금액 0 표, 2일째 재화 Count 표, 4일째 null 표 생성
+        List<AttendanceReward> sixRows = CreateCorrectRewards();
+        sixRows.RemoveAt(6);
+        AttendanceRewardTableSO[] tables =
+        {
+            CreateTable(sixRows),
+            CreateTableWithDay(3, CreateReward(CurrencyType.Gem, 0)),
+            CreateTableWithDay(2, CreateReward(CurrencyType.Count, 100)),
+            CreateTableWithDay(4, null),
+        };
+
+        // 실행: 표마다 검사해 오류 문구 모으기
+        List<string> errors = new List<string>();
+        foreach (AttendanceRewardTableSO table in tables)
+        {
+            table.TryValidate(out string error);
+            errors.Add(error);
+        }
+
+        // 확인: 비어 있는 오류 문구가 없는지 확인
+        Assert.That(errors, Has.None.Null.And.None.EqualTo(string.Empty));
+    }
+
     // 100 골드 / 100 골드 / 젬 5 / 100 골드 / 100 골드 / 젬 5 / 젬 5의 맞는 7줄
     private static List<AttendanceReward> CreateCorrectRewards()
     {
