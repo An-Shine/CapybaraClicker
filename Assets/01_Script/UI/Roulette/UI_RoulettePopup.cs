@@ -139,6 +139,13 @@ public class UI_RoulettePopup : MonoBehaviour
         // 남은 횟수 문구와 버튼 막기
         RouletteManager manager = RouletteManager.Instance;
         _remainingText.text = $"남은 횟수: {manager.GetRemainingCount()}/{manager.DailySpinCount}";
-        _spinButton.interactable = !_isSpinning && manager.CanSpin();
+        bool canSpin = manager.CanSpin();
+        _spinButton.interactable = !_isSpinning && canSpin;
+
+        // 날짜가 바뀌어 다시 돌릴 수 있으면 남아 있는 안내 문구 비우기
+        if (!_isSpinning && canSpin && _messageText.text == NoSpinMessage)
+        {
+            _messageText.text = string.Empty;
+        }
     }
 }

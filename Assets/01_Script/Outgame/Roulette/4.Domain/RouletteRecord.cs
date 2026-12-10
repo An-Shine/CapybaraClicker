@@ -24,8 +24,11 @@ public class RouletteRecord : IReadOnlyRouletteRecord
 
     public int GetRemainingCount(DateTime today, int dailySpinCount)
     {
+        // 오늘이 마지막 날짜보다 뒤이면 쓴 횟수 0으로 계산
+        int used = IsNewDay(today) ? 0 : _usedCount;
+
         // 음수가 되지 않게 남은 횟수 계산
-        return Math.Max(0, dailySpinCount - _usedCount);
+        return Math.Max(0, dailySpinCount - used);
     }
 
     public bool CanSpin(DateTime today, int dailySpinCount)
@@ -42,9 +45,21 @@ public class RouletteRecord : IReadOnlyRouletteRecord
             return false;
         }
 
-        // 횟수와 날짜(시각 제거) 기록
+        // 날짜가 바뀌었으면 쓴 횟수 초기화
+        if (IsNewDay(today))
+        {
+            _usedCount = 0;
+        }
+
+        // 횟수와 날짜(시각 제거, 되돌린 날짜는 유지) 기록
         _usedCount++;
-        _lastSpinDate = today.Date;
+        _lastSpinDate = _lastSpinDate.HasValue && _lastSpinDate.Value.Date > today.Date ? _lastSpinDate.Value.Date : today.Date;
         return true;
+    }
+
+    private bool IsNewDay(DateTime today)
+    {
+        // 마지막 날짜가 있고 오늘이 그보다 뒤인지 확인
+        return _lastSpinDate.HasValue && today.Date > _lastSpinDate.Value.Date;
     }
 }
