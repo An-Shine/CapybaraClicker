@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 룰렛 보상 표를 검사하고 휠 칸, 하루 횟수, 쓴 기록을 들고 돌리면 알리는 싱글톤 클래스
 public class RouletteManager : SingletonBehaviour<RouletteManager>
@@ -9,6 +10,7 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
 
     private RouletteRecord _record;
     private IDateProvider _dateProvider;
+    private IRouletteRepository _repository;
 
     // 돌리기에 성공할 때마다 한 번 호출되는 이벤트
     public event Action OnRouletteChanged;
@@ -39,6 +41,9 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
             return false;
         }
 
+        // 기록 저장
+        _repository.Save(_record.UsedCount, _record.LastSpinDate.Value);
+
         // 바뀜 알림
         OnRouletteChanged?.Invoke();
         return true;
@@ -58,8 +63,29 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
             throw new InvalidOperationException($"룰렛 보상 표가 틀렸다. {error}");
         }
 
-        // 날짜 제공자와 빈 기록 만들기, 저장은 이슈 4
+        // 날짜 제공자 만들기
         _dateProvider = new DeviceDateProvider();
-        _record = new RouletteRecord(0, null);
+
+        // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬을 엶
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsSignedIn)
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 연다.");
+            SceneManager.LoadScene("LoginScene");
+            _record = new RouletteRecord(0, null);
+            return;
+        }
+
+        // 로그인한 이메일로 저장소 만들기
+        _repository = new PlayerPrefsRouletteRepository(AccountManager.Instance.Email);
+
+        // 저장된 값으로 기록 만들기, 엔티티가 막는 값이면 한 번도 돌리지 않은 상태로 시작
+        try
+        {
+            _record = new RouletteRecord(_repository.LoadUsedCount(), _repository.LoadLastSpinDate());
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            _record = new RouletteRecord(0, null);
+        }
     }
 }
