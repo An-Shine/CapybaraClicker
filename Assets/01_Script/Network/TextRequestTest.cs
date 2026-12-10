@@ -33,6 +33,12 @@ public class TextRequestTest : MonoBehaviour
             yield break;
         }
 
+        // HTTP 요청에 대한 응답코드 확인
+        // 성공 : 200번대
+        // 나의 실패 : 400번대
+        // 너의 실패 : 500번대
+        Debug.Log(request.responseCode);
+
         // 응답의 데이터를 확인한다
         Debug.Log(request.downloadHandler.text);
     }
