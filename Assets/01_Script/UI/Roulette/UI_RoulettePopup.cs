@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using TMPro;
@@ -20,6 +21,9 @@ public class UI_RoulettePopup : MonoBehaviour
     [SerializeField] private int _spinTurns = 5;
     [SerializeField] private Ease _spinEase = Ease.OutQuart;
     [SerializeField] private float _angleOffset;
+
+    // 팝업을 닫은 뒤 한 번 호출되는 이벤트
+    public event Action OnClosed;
 
     private const string NoSpinMessage = "내일 다시 돌릴 수 있어요";
     private const float SlotAngle = 60f;
@@ -85,6 +89,9 @@ public class UI_RoulettePopup : MonoBehaviour
     {
         // 팝업 끄기
         gameObject.SetActive(false);
+
+        // 닫힘 알림
+        OnClosed?.Invoke();
     }
 
     private void OnSpinClicked()
