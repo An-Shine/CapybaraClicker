@@ -5,6 +5,7 @@ using Unity.VisualScripting;
 using UnityEngine.Networking;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
+using System.Threading.Tasks;
 
 // 목표 : 웹(HTTP) 서버가 제공해주는 텍스트를 받아온다
 
@@ -42,14 +43,18 @@ public class UI_Calculate : MonoBehaviour
         _divButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Div));
     }
 
-    private void OnOperationButtonClick(OperationType type)
+    private async void OnOperationButtonClick(OperationType type)
     {
         int number1 = int.Parse(_number1Input.text);
         int number2 = int.Parse(_number2Input.text);
 
-        StartCoroutine(GetCalculate(number1, number2, type));
+        // 1. 결과값을 네트워크로 받아오고
+        string result = await GetCalculate(number1, number2, type);
+
+        // 2. 그 결과값을 UI에 적용하고싶다.
+        _resultText.text = result;
     }
-    private IEnumerator GetCalculate(int number1, int number2, OperationType type)
+    private async Task<string> GetCalculate(int number1, int number2, OperationType type)
     {
         // HTTP (Hyper Text Transfer Protocol, 문자열 전송 약속) 웹서버는
         // 요청(Request)을 보내면
@@ -62,13 +67,13 @@ public class UI_Calculate : MonoBehaviour
         UnityWebRequest request = UnityWebRequest.Get(finalUrl);
 
         // 2. 요청을 보낸다. 응답을 비동기로 기다린다
-        yield return request.SendWebRequest();
+        await request.SendWebRequest();
 
         // 3. 요청이 실패한다면 이유를 확인한다
         if (request.result != UnityWebRequest.Result.Success)
         {
             Debug.LogError($"텍스트를 받지 못했습니다 : {request.error}, {request.error}");
-            yield break;
+            return null;
         }
 
         // HTTP 요청에 대한 응답코드 확인
@@ -80,6 +85,6 @@ public class UI_Calculate : MonoBehaviour
         // 응답의 데이터를 확인한다
         Debug.Log(request.downloadHandler.text);
 
-        _resultText.text = request.downloadHandler.text;
+        return request.downloadHandler.text;
     }
 }
