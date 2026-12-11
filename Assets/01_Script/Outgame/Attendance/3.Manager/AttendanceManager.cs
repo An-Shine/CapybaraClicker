@@ -6,23 +6,28 @@ using UnityEngine.SceneManagement;
 // 출석 보상 표와 출석 기록을 들고, 받기에 성공하면 저장하고 알리는 싱글톤 클래스
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
-    [SerializeField] private AttendanceRewardTableSO _rewardTable;
+    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/tables/attendance_reward";
 
+    private AttendanceRewardTable _rewardTable;
     private AttendanceRecord _record;
     private IDateProvider _dateProvider;
     private IAttendanceRepository _repository;
+    private IAttendanceRewardRepository _rewardRepository;
 
     // 받기에 성공할 때마다 한 번 호출되는 이벤트
     public event Action OnAttendanceChanged;
 
-    public IReadOnlyList<AttendanceReward> Rewards => _rewardTable.Rewards;
+    // 서버에서 표를 받기 전에는 빈 목록
+    public IReadOnlyList<AttendanceReward> Rewards => _rewardTable != null ? _rewardTable.Rewards : Array.Empty<AttendanceReward>();
+
+    public bool IsRewardTableLoaded => _rewardTable != null;
 
     public IReadOnlyAttendanceRecord Record => _record;
 
     public bool CanClaim()
     {
-        // 오늘 날짜로 판정
-        return _record.CanClaim(_dateProvider.Today);
+        // 보상 표를 받기 전에는 받을 수 없음, 받은 뒤에는 오늘 날짜로 판정
+        return _rewardTable != null && _record.CanClaim(_dateProvider.Today);
     }
 
     public bool TryClaim()
@@ -55,17 +60,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     protected override void OnAwake()
     {
-        // 표가 없으면 시작할 수 없음
-        if (_rewardTable == null)
-        {
-            throw new InvalidOperationException("AttendanceRewardTableSO가 연결되지 않았다.");
-        }
-
-        // 표가 틀리면 무엇이 틀렸는지 예외로 알림
-        if (!_rewardTable.TryValidate(out string error))
-        {
-            throw new InvalidOperationException($"출석 보상 표가 틀렸다. {error}");
-        }
+        // 서버에서 보상 표 받기 시작, 받는 동안 받기는 막힘
+        _rewardRepository = new HttpAttendanceRewardRepository(_rewardTableUrl);
+        LoadRewardTableAsync();
 
         // 날짜 제공자 만들기
         _dateProvider = new DeviceDateProvider();
@@ -91,5 +88,37 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         {
             _record = new AttendanceRecord(0, null);
         }
+    }
+
+    private async void LoadRewardTableAsync()
+    {
+        // CSV 받기, 실패하면 표 없이 남아 받기가 막힌 채로 둠
+        string csv;
+        try
+        {
+            csv = await _rewardRepository.LoadCsvAsync();
+        }
+        catch (Exception e)
+        {
+            Debug.LogError(e.Message);
+            return;
+        }
+
+        // 받는 사이 씬을 떠났으면 그만둠
+        if (this == null)
+        {
+            return;
+        }
+
+        // CSV가 틀리면 무엇이 틀렸는지 남기고 표 없이 둠
+        if (!AttendanceRewardTable.TryParseCsv(csv, out AttendanceRewardTable table, out string error))
+        {
+            Debug.LogError($"출석 보상 표가 틀렸다. {error}");
+            return;
+        }
+
+        // 표 적용 후 구독자가 다시 그리도록 알림
+        _rewardTable = table;
+        OnAttendanceChanged?.Invoke();
     }
 }

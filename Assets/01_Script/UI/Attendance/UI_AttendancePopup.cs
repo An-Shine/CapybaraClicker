@@ -79,6 +79,9 @@ public class UI_AttendancePopup : MonoBehaviour
 
     private void Refresh()
     {
+        // 보상 표는 서버에서 늦게 올 수 있어 다시 그릴 때마다 칸 채우기
+        DrawRewards();
+
         // 받은 칸 수, 받은 직후 7일째까지 끝낸 경우는 7칸 모두
         IReadOnlyAttendanceRecord record = AttendanceManager.Instance.Record;
         bool canClaim = AttendanceManager.Instance.CanClaim();
@@ -107,10 +110,7 @@ public class UI_AttendancePopup : MonoBehaviour
         // 프리팹에 켜져 있는 연출과 예시 상태 끄기
         HideExampleState();
 
-        // 보상 표대로 칸마다 아이콘과 금액 그리기
-        DrawRewards();
-
-        // 기록대로 Check, Highlight, 받기 버튼 그리기
+        // 보상 표와 기록대로 칸, Check, Highlight, 받기 버튼 그리기
         Refresh();
     }
 

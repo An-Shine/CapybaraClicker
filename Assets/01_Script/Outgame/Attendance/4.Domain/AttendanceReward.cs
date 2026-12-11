@@ -1,13 +1,13 @@
-using System;
-using UnityEngine;
-
-// 출석 보상 표 한 줄의 기획 값, Inspector에서 넣고 코드에서는 읽기만 함
-[Serializable]
+// 출석 보상 표 한 줄의 기획 값, 만든 뒤에는 읽기만 함
 public class AttendanceReward
 {
-    [SerializeField] private CurrencyType _currencyType;
-    [SerializeField] private double _amount;
+    public AttendanceReward(CurrencyType currencyType, double amount)
+    {
+        // 값 보관, 검사는 표가 맡음
+        CurrencyType = currencyType;
+        Amount = amount;
+    }
 
-    public CurrencyType CurrencyType => _currencyType;
-    public double Amount => _amount;
+    public CurrencyType CurrencyType { get; }
+    public double Amount { get; }
 }

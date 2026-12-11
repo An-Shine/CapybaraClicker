@@ -9,6 +9,7 @@ public class UI_AttendanceButton : MonoBehaviour
     [SerializeField] private GameObject _redDot;
 
     private bool _started;
+    private bool _autoOpenChecked;
 
     private void Awake()
     {
@@ -22,12 +23,6 @@ public class UI_AttendanceButton : MonoBehaviour
         _started = true;
         Subscribe();
         Refresh();
-
-        // 받을 보상이 있으면 팝업 열기
-        if (AttendanceManager.Instance.CanClaim())
-        {
-            _popup.Open();
-        }
     }
 
     private void OnEnable()
@@ -76,5 +71,15 @@ public class UI_AttendanceButton : MonoBehaviour
     {
         // 오늘 받을 수 있을 때만 RedDot 켜기
         _redDot.SetActive(AttendanceManager.Instance.CanClaim());
+
+        // 서버 보상 표가 처음 도착한 뒤 한 번만, 받을 보상이 있으면 팝업 열기
+        if (!_autoOpenChecked && AttendanceManager.Instance.IsRewardTableLoaded)
+        {
+            _autoOpenChecked = true;
+            if (AttendanceManager.Instance.CanClaim())
+            {
+                _popup.Open();
+            }
+        }
     }
 }
