@@ -29,6 +29,9 @@ public class UI_PokemonQuiz : MonoBehaviour
         _submitButton.onClick.AddListener(OnSubmitClicked);
         _nextButton.onClick.AddListener(OnNextClicked);
 
+        // 입력칸에서 엔터를 누르면 제출 버튼과 같은 처리
+        _answerInput.onSubmit.AddListener(OnAnswerSubmitted);
+
         // 세대 목록 채우기
         FillGenerationOptions();
     }
@@ -77,6 +80,12 @@ public class UI_PokemonQuiz : MonoBehaviour
     {
         // 입력한 답 제출
         _submitUseCase.Execute(_answerInput.text);
+    }
+
+    private void OnAnswerSubmitted(string answer)
+    {
+        // 엔터로 받은 답 제출, 제출할 수 없는 상태면 유스케이스가 무시
+        _submitUseCase.Execute(answer);
     }
 
     private void OnNextClicked()
