@@ -17,11 +17,16 @@ public class PokemonQuizManager : SingletonBehaviour<PokemonQuizManager>
 
     public bool IsLastAnswerCorrect { get; private set; }
 
+    public int CorrectCount { get; private set; }
+
     public void SelectGeneration(int generation)
     {
         // 표에서 범위 읽기, 잘못된 세대는 표가 예외로 막음
         _minId = PokemonGenerationTable.GetFirstId(generation);
         _maxId = PokemonGenerationTable.GetLastId(generation);
+
+        // 새 퀴즈라 맞힌 개수 초기화
+        CorrectCount = 0;
     }
 
     public async void LoadNextQuestion()
@@ -60,8 +65,12 @@ public class PokemonQuizManager : SingletonBehaviour<PokemonQuizManager>
 
     public void MarkAnswered(bool isCorrect)
     {
-        // 판정 결과 저장과 알림
+        // 판정 결과 저장, 맞혔으면 개수 증가 후 알림
         IsLastAnswerCorrect = isCorrect;
+        if (isCorrect)
+        {
+            CorrectCount++;
+        }
         SetState(PokemonQuizState.Answered);
     }
 

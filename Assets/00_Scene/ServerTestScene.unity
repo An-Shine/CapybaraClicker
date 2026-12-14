@@ -375,8 +375,12 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1444480905163831143, guid: e3c021872537e4d449c90b2126a5436e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 1444480905163831143, guid: e3c021872537e4d449c90b2126a5436e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -340
+      value: -208
       objectReference: {fileID: 0}
     - target: {fileID: 1532745093030303977, guid: e3c021872537e4d449c90b2126a5436e, type: 3}
       propertyPath: m_IsActive
@@ -412,7 +416,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3637454343021927850, guid: e3c021872537e4d449c90b2126a5436e, type: 3}
       propertyPath: m_text
-      value: "\uD3EC\uCF13\uBAAC \uD034\uC988~\n\n\uC138\uB300\uB97C \uACE0\uB974\uC138\uC694"
+      value: "\uD3EC\uC798\uC54C \uD034\uC988\n\n\uB098\uB3C4\uD560\uC218\uC788\uB2E4
+        \uD3EC\uC798\uC54C?!"
       objectReference: {fileID: 0}
     - target: {fileID: 3637454343021927850, guid: e3c021872537e4d449c90b2126a5436e, type: 3}
       propertyPath: m_fontStyle

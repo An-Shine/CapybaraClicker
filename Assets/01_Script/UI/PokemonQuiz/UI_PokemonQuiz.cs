@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 포켓몬 퀴즈 화면: 매니저 상태를 그리고 버튼 입력을 유스케이스에 넘김
@@ -15,12 +16,14 @@ public class UI_PokemonQuiz : MonoBehaviour
     [SerializeField] private Button _submitButton;
     [SerializeField] private Button _nextButton;
     [SerializeField] private TMP_Text _resultText;
+    [SerializeField] private TMP_Text _correctCountText;
 
     private readonly StartQuizUseCase _startUseCase = new StartQuizUseCase();
     private readonly SubmitAnswerUseCase _submitUseCase = new SubmitAnswerUseCase();
     private readonly NextQuestionUseCase _nextUseCase = new NextQuestionUseCase();
 
     private PokemonQuestion _shownQuestion;
+    private int _submittedFrame = -1;
 
     private void Awake()
     {
@@ -41,6 +44,21 @@ public class UI_PokemonQuiz : MonoBehaviour
         // 모든 Awake가 끝난 뒤라 매니저가 준비됨, 구독 후 첫 그리기
         PokemonQuizManager.Instance.OnStateChanged += Refresh;
         Refresh();
+    }
+
+    private void Update()
+    {
+        // 엔터를 누르지 않았거나, 이번 프레임의 엔터가 답 제출에 쓰였으면 무시
+        if (!IsEnterPressedThisFrame() || Time.frameCount == _submittedFrame)
+        {
+            return;
+        }
+
+        // 답을 본 상태면 다음 버튼과 같은 처리
+        if (PokemonQuizManager.Instance.State == PokemonQuizState.Answered)
+        {
+            _nextUseCase.Execute();
+        }
     }
 
     private void OnDestroy()
@@ -85,7 +103,16 @@ public class UI_PokemonQuiz : MonoBehaviour
     private void OnAnswerSubmitted(string answer)
     {
         // 엔터로 받은 답 제출, 제출할 수 없는 상태면 유스케이스가 무시
+        _submittedFrame = Time.frameCount;
         _submitUseCase.Execute(answer);
+    }
+
+    private static bool IsEnterPressedThisFrame()
+    {
+        // 키보드가 없는 기기는 거짓, 본 키보드와 숫자패드 엔터 모두 인정
+        Keyboard keyboard = Keyboard.current;
+        return keyboard != null
+            && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame);
     }
 
     private void OnNextClicked()
@@ -116,6 +143,12 @@ public class UI_PokemonQuiz : MonoBehaviour
         }
         _answerInput.interactable = state == PokemonQuizState.Ready;
 
+        // 새 문제가 나오면 클릭 없이 바로 입력하도록 입력칸 활성화
+        if (state == PokemonQuizState.Ready)
+        {
+            _answerInput.ActivateInputField();
+        }
+
         // 문제가 있을 때만 이미지 표시
         if (hasQuestion)
         {
@@ -125,6 +158,7 @@ public class UI_PokemonQuiz : MonoBehaviour
 
         // 상태에 맞는 안내 글자
         _resultText.text = GetMessage(manager);
+        _correctCountText.text = $"맞힌 개수 {manager.CorrectCount}";
     }
 
     private void ShowImage(PokemonQuestion question)
