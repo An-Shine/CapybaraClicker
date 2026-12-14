@@ -119,6 +119,50 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &55868752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 55868754}
+  - component: {fileID: 55868753}
+  m_Layer: 0
+  m_Name: RewardTableTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &55868753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 55868752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 894b398e421980542bb968efe7117a00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RewardTableTest
+--- !u!4 &55868754
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 55868752}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &278354626
 GameObject:
   m_ObjectHideFlags: 0
@@ -2939,13 +2983,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_Calculate
   _url: http://127.0.0.1:8000/calculate
-  number1Input: {fileID: 1706335434}
-  number2Input: {fileID: 927544718}
-  addButton: {fileID: 1210409065}
-  subButton: {fileID: 1249629917}
-  mulButton: {fileID: 1208600105}
-  divButton: {fileID: 779574452}
-  resultText: {fileID: 1861974348}
+  _number1Input: {fileID: 1706335434}
+  _number2Input: {fileID: 927544718}
+  _addButton: {fileID: 1210409065}
+  _subButton: {fileID: 1249629917}
+  _mulButton: {fileID: 1208600105}
+  _divButton: {fileID: 779574452}
+  _resultText: {fileID: 1861974348}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2955,3 +2999,4 @@ SceneRoots:
   - {fileID: 996169458}
   - {fileID: 1500956873}
   - {fileID: 525439157}
+  - {fileID: 55868754}

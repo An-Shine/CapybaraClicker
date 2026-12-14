@@ -6,8 +6,15 @@ using UnityEngine.Networking;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 
-// 목표 : 웹(HTTP) 서버가 제공해주는 텍스트를 받아온다
+// Calculate/Add 가 반환해주는 JSON <-> Class 직렬화 객체
+[System.Serializable]
+public class CalculateResult
+{
+    public float result;
+
+}
 
 public class UI_Calculate : MonoBehaviour
 {
@@ -18,21 +25,13 @@ public class UI_Calculate : MonoBehaviour
         Mul,
         Div
     }
-    [FormerlySerializedAs("url")]
     [SerializeField] private string _url = "http://127.0.0.1:8000/calculate";     // 특정 데이터가 있는 주소
-    [FormerlySerializedAs("number1Input")]
     [SerializeField] private TMP_InputField _number1Input;
-    [FormerlySerializedAs("number2Input")]
     [SerializeField] private TMP_InputField _number2Input;
-    [FormerlySerializedAs("addButton")]
     [SerializeField] private Button _addButton;
-    [FormerlySerializedAs("subButton")]
     [SerializeField] private Button _subButton;
-    [FormerlySerializedAs("mulButton")]
     [SerializeField] private Button _mulButton;
-    [FormerlySerializedAs("divButton")]
     [SerializeField] private Button _divButton;
-    [FormerlySerializedAs("resultText")]
     [SerializeField] private TextMeshProUGUI _resultText;
 
     private void Start()
@@ -52,7 +51,8 @@ public class UI_Calculate : MonoBehaviour
         string result = await GetCalculate(number1, number2, type);
 
         // 2. 그 결과값을 UI에 적용하고싶다.
-        _resultText.text = result;
+        CalculateResult calculateResult = JsonUtility.FromJson<CalculateResult>(result);
+        _resultText.text = calculateResult.result.ToString();
     }
     private async Task<string> GetCalculate(int number1, int number2, OperationType type)
     {

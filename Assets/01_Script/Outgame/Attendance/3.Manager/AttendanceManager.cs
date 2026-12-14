@@ -92,11 +92,11 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     private async void LoadRewardTableAsync()
     {
-        // CSV 받기, 실패하면 표 없이 남아 받기가 막힌 채로 둠
-        string csv;
+        // 표 받기, 실패하면 표 없이 남아 받기가 막힌 채로 둠
+        AttendanceRewardTable table;
         try
         {
-            csv = await _rewardRepository.LoadCsvAsync();
+            table = await _rewardRepository.LoadAsync();
         }
         catch (Exception e)
         {
@@ -110,8 +110,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             return;
         }
 
-        // CSV가 틀리면 무엇이 틀렸는지 남기고 표 없이 둠
-        if (!AttendanceRewardTable.TryParseCsv(csv, out AttendanceRewardTable table, out string error))
+        // 표가 틀리면 무엇이 틀렸는지 남기고 표 없이 둠
+        if (!table.TryValidate(out string error))
         {
             Debug.LogError($"출석 보상 표가 틀렸다. {error}");
             return;

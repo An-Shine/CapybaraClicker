@@ -1556,7 +1556,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 367acab9fecc6624085f8d7d59626978, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AttendanceManager
-  _rewardTable: {fileID: 11400000, guid: a6a9c8832ad356e41bcb15b46a51fc29, type: 2}
+  _rewardTableUrl: http://127.0.0.1:8000/tables/attendance_reward
 --- !u!1001 &652231436
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2615,10 +2615,6 @@ PrefabInstance:
       value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 359870961559218974, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
-      propertyPath: m_text
-      value: "1\uC77C\uCC28\n+100 \uACE8\uB4DC"
-      objectReference: {fileID: 0}
-    - target: {fileID: 359870961559218974, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -2641,10 +2637,6 @@ PrefabInstance:
     - target: {fileID: 2320480623612885876, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 2405957881308689811, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
-      propertyPath: m_text
-      value: "2\uC77C\uCC28\n+100 \uACE8\uB4DC"
       objectReference: {fileID: 0}
     - target: {fileID: 2405957881308689811, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
       propertyPath: m_TextStyleHashCode
@@ -2731,10 +2723,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4064046890535654754, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
-      propertyPath: m_text
-      value: "5\uC77C\uCC28\n+100 \uACE8\uB4DC"
-      objectReference: {fileID: 0}
-    - target: {fileID: 4064046890535654754, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -2755,24 +2743,12 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 4152535731175510879, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
-      propertyPath: m_text
-      value: "3\uC77C\uCC28\n+5 \uC82C"
-      objectReference: {fileID: 0}
-    - target: {fileID: 4152535731175510879, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 4211521221772222666, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
-      propertyPath: m_text
-      value: "7\uC77C\uCC28\n+5 \uC82C"
-      objectReference: {fileID: 0}
-    - target: {fileID: 4211521221772222666, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 5055378624899162435, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
-      propertyPath: m_text
-      value: "6\uC77C\uCC28\n+5 \uC82C"
       objectReference: {fileID: 0}
     - target: {fileID: 5055378624899162435, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
       propertyPath: m_TextStyleHashCode
@@ -2793,10 +2769,6 @@ PrefabInstance:
     - target: {fileID: 5418394000826805190, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 5645574717779706162, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
-      propertyPath: m_text
-      value: "4\uC77C\uCC28\n+100 \uACE8\uB4DC"
       objectReference: {fileID: 0}
     - target: {fileID: 5645574717779706162, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
       propertyPath: m_TextStyleHashCode

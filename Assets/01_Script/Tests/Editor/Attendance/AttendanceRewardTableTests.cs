@@ -1,53 +1,9 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 
-// 출석 보상 한 줄, 보상 표 검사, 서버 CSV 파싱이 정해 둔 규칙을 지키는지 확인하는 테스트
+// 출석 보상 한 줄, 보상 표 검사가 정해 둔 규칙을 지키는지 확인하는 테스트
 public class AttendanceRewardTableTests
 {
-    private const string ServerCsv = "day,type,amount\r\n1,Gem,999\r\n2,Gem,999\r\n3,Gem,3000\r\n4,Gem,4000\r\n5,Gem,5000\r\n6,Gem,5000\r\n7,Gem,7000\r\n";
-
-    [Test]
-    public void 서버_CSV이면_7줄_표를_만든다()
-    {
-        // 실행: 서버가 주는 CSV 파싱
-        bool result = AttendanceRewardTable.TryParseCsv(ServerCsv, out AttendanceRewardTable table, out _);
-
-        // 확인: 성공과 7줄인지 확인
-        Assert.That(result, Is.True);
-        Assert.That(table.Rewards.Count, Is.EqualTo(7));
-    }
-
-    [Test]
-    public void 서버_CSV의_3일째는_젬_3000이다()
-    {
-        // 실행: 서버가 주는 CSV 파싱
-        AttendanceRewardTable.TryParseCsv(ServerCsv, out AttendanceRewardTable table, out _);
-
-        // 확인: 3일째 재화와 금액 확인
-        Assert.That(table.Rewards[2].CurrencyType, Is.EqualTo(CurrencyType.Gem));
-        Assert.That(table.Rewards[2].Amount, Is.EqualTo(3000));
-    }
-
-    [TestCase("", "비어")]
-    [TestCase("id,type,amount\n1,Gem,1", "머리줄")]
-    [TestCase("day,type,amount\n1,Gem,1\n2,Gem,1\n3,Gem,1\n4,Gem,1\n5,Gem,1\n6,Gem,1", "줄 수")]
-    [TestCase("day,type,amount\n1,Gem,1\n2,Ruby,1\n3,Gem,1\n4,Gem,1\n5,Gem,1\n6,Gem,1\n7,Gem,1", "2일째 재화")]
-    [TestCase("day,type,amount\n1,Gem,1\n2,Count,1\n3,Gem,1\n4,Gem,1\n5,Gem,1\n6,Gem,1\n7,Gem,1", "2일째 재화")]
-    [TestCase("day,type,amount\n1,Gem,1\n2,Gem,1\n3,Gem,abc\n4,Gem,1\n5,Gem,1\n6,Gem,1\n7,Gem,1", "3일째 금액")]
-    [TestCase("day,type,amount\n1,Gem,1\n2,Gem,1\n3,Gem,0\n4,Gem,1\n5,Gem,1\n6,Gem,1\n7,Gem,1", "3일째 금액")]
-    [TestCase("day,type,amount\n1,Gem,1\n3,Gem,1\n2,Gem,1\n4,Gem,1\n5,Gem,1\n6,Gem,1\n7,Gem,1", "day")]
-    [TestCase("day,type,amount\n1,Gem\n2,Gem,1\n3,Gem,1\n4,Gem,1\n5,Gem,1\n6,Gem,1\n7,Gem,1", "칸 수")]
-    public void 틀린_CSV이면_false와_이유를_돌려준다(string csv, string expectedWord)
-    {
-        // 실행: 틀린 CSV 파싱
-        bool result = AttendanceRewardTable.TryParseCsv(csv, out AttendanceRewardTable table, out string error);
-
-        // 확인: 실패, 표 없음, 이유 문구 확인
-        Assert.That(result, Is.False);
-        Assert.That(table, Is.Null);
-        Assert.That(error, Does.Contain(expectedWord));
-    }
-
     [Test]
     public void 재화를_젬으로_넣은_줄이면_CurrencyType은_Gem이다()
     {
