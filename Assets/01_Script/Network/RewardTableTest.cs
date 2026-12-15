@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using _01_Script.Core.Server;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -20,14 +22,19 @@ public class RewardTableTest : MonoBehaviour
 {
     private async void Start()
     {
-        using UnityWebRequest request = UnityWebRequest.Get("http://localhost:8000/tables/attendance_reward");
-        await request.SendWebRequest();
+        ServerResponse response = await ServerApi.Get("/tables/attendance_reward");
+        if (response.IsSuccess)
+        {
+            Debug.Log("성공");
+        }
+        else
+        {
+            Debug.Log("실패");
+            // 실패 응답은 JSON이 아니므로 파싱하지 않음
+            return;
+        }
 
-        string jsonText = request.downloadHandler.text;
-        Debug.Log(jsonText);
-
-        // JsonUtility는 최상위 배열을 못 읽으므로 객체로 감쌈
-        AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>("{\"rewards\":" + jsonText + "}");
+        AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>("{\"rewards\":" + response.Body + "}"); // JsonUtility는 최상위 배열을 못 읽어서 객체로 감쌈
         foreach (AttendanceRewards reward in table.rewards)
         {
             Debug.Log("-------------------");
