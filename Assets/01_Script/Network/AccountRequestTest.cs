@@ -1,34 +1,31 @@
-﻿using _01_Script.Core.Server;
-using UnityEngine;
+﻿using UnityEngine;
 
-namespace _01_Script.Network
+public class AccountRequest
 {
-    public class AccountRequest
-    {
-        public string email;
-        public string password;
+    public string email;
+    public string password;
 
-        public AccountRequest(string email, string password)
-        {
-            this.email = email;
-            this.password = password;
-        }
-    }
-    public class AccountRequestTest : MonoBehaviour
+    public AccountRequest(string email, string password)
     {
-        private async void Start()
+        this.email = email;
+        this.password = password;
+    }
+}
+
+public class AccountRequestTest : MonoBehaviour
+{
+    private async void Start()
+    {
+        AccountRequest requestData = new("ddad1@ddd.com", "qwer1234!");
+        string data = JsonUtility.ToJson(requestData);
+        ServerResponse response = await ServerApi.PostAsync("/auth/register", data);
+        if (response.IsSuccess)
         {
-            AccountRequest requestData = new AccountRequest("ddd@ddd.com", "qwer1234!");
-            string data = JsonUtility.ToJson(requestData);
-            ServerResponse response = await ServerApi.PostAsync("/auth/register", data);
-            if (response.IsSuccess)
-            {
-                Debug.Log(response.Body);
-            }
-            else
-            {
-                Debug.Log($"{response.StatusCode}: {response.Body}");
-            }
+            Debug.Log(response.Body);
+        }
+        else
+        {
+            Debug.Log($"{response.StatusCode}: {response.Body}");
         }
     }
 }

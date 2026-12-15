@@ -69,7 +69,7 @@ public class UI_Login : MonoBehaviour
         _loginButton.interactable = isEmailValid && isPasswordValid;
     }
 
-    private void OnLoginButtonClicked()
+    private async void OnLoginButtonClicked()
     {
         // 이미 불러오는 중이면 끝냄
         if (_isLoading)
@@ -79,7 +79,8 @@ public class UI_Login : MonoBehaviour
 
         // 두 칸의 글자를 유스케이스에 넘겨 가입이나 로그인을 처리
         string email = _emailInput.text;
-        AuthResult result = _logInOrRegister.Execute(email, _passwordInput.text);
+        _loginButton.interactable = false;
+        AuthResult result = await _logInOrRegister.Execute(email, _passwordInput.text);
 
         // 성공이면 안내 글과 Console에 남김
         if (result.IsSuccess)

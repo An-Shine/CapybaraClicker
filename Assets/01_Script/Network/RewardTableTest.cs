@@ -1,8 +1,5 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using _01_Script.Core.Server;
 using UnityEngine;
-using UnityEngine.Networking;
 
 [System.Serializable]
 public class AttendanceRewards

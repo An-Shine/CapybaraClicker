@@ -1,7 +1,7 @@
 ﻿using System;
 
 // 가입이나 로그인이 성공했는지와, 실패했다면 그 이유를 담는 값 객체.
-public sealed class AuthResult
+public class AuthResult
 {
     private static readonly AuthResult SuccessResult = new AuthResult(true, null);
 
@@ -10,9 +10,9 @@ public sealed class AuthResult
     // 성공이면 null이다.
     public AuthFailReason? FailReason { get; }
 
-    private AuthResult(bool isSuccess, AuthFailReason? failReason)
+    public AuthResult(bool isSuccess, AuthFailReason? failReason)
     {
-        // 생성자는 막아 두고 Success와 Fail로만 만든다.
+        // 받은 성공 여부와 실패 이유를 그대로 담음
         IsSuccess = isSuccess;
         FailReason = failReason;
     }
