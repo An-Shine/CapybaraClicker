@@ -11,7 +11,7 @@ public static class ServerApi
     // UniTask 란 : 기존 C# Task를 좀더 유니티에 맞게 개조한 외부 라이브러리
     // ~ 클래스 대신 구조체를 씀으로써 매번 메모리 힙 할당X
     // 유니티 이벤트 사이클에 맞춘 여러 추가 비동기함수들이 있음
-    public static async UniTask<ServerResponse> Get(string path)
+    public static async UniTask<ServerResponse> GetAsync(string path)
     {
         // 주소와 경로를 합쳐서 최종 주소를 만든다
         string finalUrl = BaseUrl + path;
