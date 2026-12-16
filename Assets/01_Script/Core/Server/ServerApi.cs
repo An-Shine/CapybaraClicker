@@ -20,6 +20,7 @@ public static class ServerApi
 
         using (UnityWebRequest request = UnityWebRequest.Get(finalUrl))
         {
+            // 10초 안에 응답이 없으면 실패로 처리
             request.timeout = 10;
             try
             {
@@ -43,6 +44,7 @@ public static class ServerApi
 
         using (UnityWebRequest request = UnityWebRequest.Post(finalUrl, json, "application/json"))
         {
+            // 10초 안에 응답이 없으면 실패로 처리
             request.timeout = 10;
             try
             {

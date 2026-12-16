@@ -79,7 +79,9 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
+        // 로그인부터 데이터 로드가 끝날 때까지 입력 잠금
         SetLoading(true);
+
         // 두 칸의 글자를 유스케이스에 넘겨 가입이나 로그인을 처리
         string email = _emailInput.text;
         AuthResult result = await _logInOrRegister.Execute(email, _passwordInput.text);
@@ -91,7 +93,9 @@ public class UI_Login : MonoBehaviour
             Debug.Log(_messageText.text);
             try
             {
+                // 서버에서 플레이어 데이터를 불러옴
                 await PlayerDataManager.Instance.LoadAsync();
+
                 // 로딩 화면을 보이며 게임 씬을 불러옴
                 StartCoroutine(LoadGameScene());
             }
@@ -100,7 +104,7 @@ public class UI_Login : MonoBehaviour
                 // 실패 원인을 Console에 남김
                 Debug.LogException(e);
 
-                // 실패를 안내하고 다시 누를 수 있게 버튼을 켬
+                // 실패를 안내하고 재시작 팝업을 띄움, 입력은 잠근 채 유지
                 _messageText.text = "데이터를 불러오지 못했습니다. 다시 시도해주세요.";
                 _loginFailPopup.Open();
             }
@@ -115,6 +119,8 @@ public class UI_Login : MonoBehaviour
             AuthFailReason.EmailAlreadyExists => "이미 가입된 이메일입니다.",
             _ => "로그인에 실패했습니다.",
         };
+
+        // 다시 시도할 수 있게 입력 잠금 해제
         SetLoading(false);
     }
 
@@ -139,7 +145,10 @@ public class UI_Login : MonoBehaviour
 
     private void SetLoading(bool isLoading)
     {
+        // 처리 중인지 기억해 중복 클릭 방지
         _isLoading = isLoading;
+
+        // 처리 중에는 입력 칸과 로그인 버튼 잠금
         _emailInput.interactable = !isLoading;
         _passwordInput.interactable = !isLoading;
         _loginButton.interactable = !isLoading;
