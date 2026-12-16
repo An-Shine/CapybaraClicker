@@ -20,6 +20,7 @@ public static class ServerApi
 
         using (UnityWebRequest request = UnityWebRequest.Get(finalUrl))
         {
+            request.timeout = 10;
             try
             {
                 await request.SendWebRequest().ToUniTask();
@@ -42,6 +43,7 @@ public static class ServerApi
 
         using (UnityWebRequest request = UnityWebRequest.Post(finalUrl, json, "application/json"))
         {
+            request.timeout = 10;
             try
             {
                 await request.SendWebRequest().ToUniTask();

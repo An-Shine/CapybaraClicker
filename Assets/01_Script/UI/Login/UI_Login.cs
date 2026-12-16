@@ -12,6 +12,7 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private TMP_InputField _passwordInput;
     [SerializeField] private TextMeshProUGUI _messageText;
     [SerializeField] private Button _loginButton;
+    [SerializeField] private UI_LoginFailPopup _loginFailPopup;
     [SerializeField] private GameObject _loginPanel;
     [SerializeField] private GameObject _loadingPanel;
     [SerializeField] private Slider _progressSlider;
@@ -78,9 +79,9 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
+        SetLoading(true);
         // 두 칸의 글자를 유스케이스에 넘겨 가입이나 로그인을 처리
         string email = _emailInput.text;
-        _loginButton.interactable = false;
         AuthResult result = await _logInOrRegister.Execute(email, _passwordInput.text);
 
         // 성공이면 안내 글과 Console에 남김
@@ -92,22 +93,16 @@ public class UI_Login : MonoBehaviour
             {
                 await PlayerDataManager.Instance.LoadAsync();
                 // 로딩 화면을 보이며 게임 씬을 불러옴
-                _isLoading = true;
                 StartCoroutine(LoadGameScene());
             }
             catch (Exception e)
             {
-                // Todo. 여러 문제로 데이터 불러오기에 실패한다면?
-                // 1. 3번정도 재시도를 한다
-                // 2. 그래도 실패하면 안내 팝업과 함께 게임 재시작을 유도한다
-                // 3. 최악 : 새 데이터로 덮어쓴다
-
                 // 실패 원인을 Console에 남김
                 Debug.LogException(e);
 
                 // 실패를 안내하고 다시 누를 수 있게 버튼을 켬
                 _messageText.text = "데이터를 불러오지 못했습니다. 다시 시도해주세요.";
-                _loginButton.interactable = true;
+                _loginFailPopup.Open();
             }
             return;
         }
@@ -120,7 +115,7 @@ public class UI_Login : MonoBehaviour
             AuthFailReason.EmailAlreadyExists => "이미 가입된 이메일입니다.",
             _ => "로그인에 실패했습니다.",
         };
-        _loginButton.interactable = true;
+        SetLoading(false);
     }
 
     private IEnumerator LoadGameScene()
@@ -140,5 +135,13 @@ public class UI_Login : MonoBehaviour
             _progressText.text = $"{Mathf.RoundToInt(progress * 100)}%";
             yield return null;
         }
+    }
+
+    private void SetLoading(bool isLoading)
+    {
+        _isLoading = isLoading;
+        _emailInput.interactable = !isLoading;
+        _passwordInput.interactable = !isLoading;
+        _loginButton.interactable = !isLoading;
     }
 }
