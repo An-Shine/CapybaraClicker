@@ -10,6 +10,9 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     // 캐싱하고있는 플레이어 데이터
     private PlayerData _data = new PlayerData();
 
+    // 아직 서버에 저장하지 않은 변경이 있는지 여부
+    private bool _isDirty;
+
     public async UniTask LoadAsync()
     {
         // 서버에 저장된 플레이어 데이터 요청
@@ -29,6 +32,9 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public async UniTask SaveAsync()
     {
+        // 보내는 동안 생긴 변경을 놓치지 않도록 요청 전에 표시 해제
+        _isDirty = false;
+
         // 캐시 전체를 JSON으로 바꿔 서버에 저장
         string json = JsonConvert.SerializeObject(_data);
         ServerResponse response = await ServerApi.PostAsync("/player", json);
@@ -38,7 +44,18 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         }
         else
         {
+            // 다음 자동 저장 때 다시 보내도록 표시 복구
+            _isDirty = true;
             Debug.LogError("서버 저장 실패!");
+        }
+    }
+
+    public void SaveIfDirty()
+    {
+        // 저장할 변경이 있을 때만 서버에 저장
+        if (_isDirty)
+        {
+            SaveAsync().Forget();
         }
     }
 
@@ -50,11 +67,15 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public void Save(Currency balance)
     {
-        Debug.Log("저장");
-        // 캐시를 갱신하고 서버에 저장
+        // 캐시를 갱신하고 저장할 변경이 있다고 표시
         _data.currencies[balance.Type] = balance.Amount;
+        _isDirty = true;
 
-        SaveAsync().Forget();
+        // 젬은 자동 저장을 기다리지 않고 즉시 저장
+        if (balance.Type == CurrencyType.Gem)
+        {
+            SaveAsync().Forget();
+        }
     }
 
     public int LoadLevel(UpgradeType type)
@@ -65,10 +86,8 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public void SaveLevel(UpgradeType type, int level)
     {
-        Debug.Log("저장");
-        // 캐시를 갱신하고 서버에 저장
+        // 캐시를 갱신하고 저장할 변경이 있다고 표시
         _data.upgrades[type] = level;
-
-        SaveAsync().Forget();
+        _isDirty = true;
     }
 }
