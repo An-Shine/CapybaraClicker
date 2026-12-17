@@ -13,10 +13,17 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     // 아직 서버에 저장하지 않은 변경이 있는지 여부
     private bool _isDirty;
 
+    private readonly string _accessToken;
+
+    public PlayerDataRepository(string accessToken)
+    {
+        _accessToken = accessToken;
+    }
+
     public async UniTask LoadAsync()
     {
         // 서버에 저장된 플레이어 데이터 요청
-        ServerResponse response = await ServerApi.GetAsync("/player");
+        ServerResponse response = await ServerApi.GetAsync("/player", _accessToken);
 
         if (response.IsSuccess)
         {
@@ -37,7 +44,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
         // 캐시 전체를 JSON으로 바꿔 서버에 저장
         string json = JsonConvert.SerializeObject(_data);
-        ServerResponse response = await ServerApi.PostAsync("/player", json);
+        ServerResponse response = await ServerApi.PostAsync("/player", json, _accessToken);
         if (response.IsSuccess)
         {
             Debug.Log("서버 저장 완료!");

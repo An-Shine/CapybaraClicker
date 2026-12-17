@@ -64,7 +64,7 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     public async UniTask LoadAsync()
     {
         // 재화와 업그레이드가 함께 쓸 저장소 생성
-        _repository = new PlayerDataRepository();
+        _repository = new PlayerDataRepository(AccountManager.Instance.AccessToken);
 
         // 성공하거나 재시도를 다 쓸 때까지 반복
         for (int retry = 0; ; retry++)

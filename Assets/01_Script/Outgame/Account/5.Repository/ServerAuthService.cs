@@ -6,7 +6,6 @@ public class ServerAuthService : IAuthService
 {
     public async UniTask<AuthResult> LogIn(Account account)
     {
-        // Todo: 내 서버를 이용한 로그인
         string json = JsonUtility.ToJson(new AccountRequest(account.Email, account.Password));
         ServerResponse response = await ServerApi.PostAsync("/auth/login", json);
 
@@ -20,12 +19,16 @@ public class ServerAuthService : IAuthService
             return new AuthResult(false, null);
         }
 
-        return new AuthResult(true, null);
+        LoginResponse login = JsonUtility.FromJson<LoginResponse>(response.Body);
+        if (login == null || string.IsNullOrEmpty(login.email) || string.IsNullOrEmpty(login.access_token))
+        {
+            return new AuthResult(false, null);
+        }
+        return new AuthResult(true, null, login.email, login.access_token);
     }
 
     public async UniTask<AuthResult> Register(Account account)
     {
-        // Todo: 내 서버를 이용한 로그인
         string json = JsonUtility.ToJson(new AccountRequest(account.Email, account.Password));
         ServerResponse response = await ServerApi.PostAsync("/auth/register", json);
 
@@ -38,6 +41,7 @@ public class ServerAuthService : IAuthService
         {
             return new AuthResult(false, null);
         }
+        LoginResponse login = JsonUtility.FromJson<LoginResponse>(response.Body);
 
         return await LogIn(account);
     }

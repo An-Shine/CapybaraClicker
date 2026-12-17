@@ -79,7 +79,7 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         _dateProvider = new DeviceDateProvider();
 
         // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬을 엶
-        if (AccountManager.Instance == null || !AccountManager.Instance.IsSignedIn)
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsLoggedIn)
         {
             Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 연다.");
             SceneManager.LoadScene("LoginScene");

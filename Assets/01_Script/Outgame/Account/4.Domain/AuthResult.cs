@@ -6,15 +6,17 @@ public class AuthResult
     private static readonly AuthResult SuccessResult = new AuthResult(true, null);
 
     public bool IsSuccess { get; }
-
-    // 성공이면 null이다.
     public AuthFailReason? FailReason { get; }
+    public string Email { get; }
+    public string AccessToken { get; }
 
-    public AuthResult(bool isSuccess, AuthFailReason? failReason)
+    public AuthResult(bool isSuccess, AuthFailReason? failReason, string email = null, string accessToken = null)
     {
         // 받은 성공 여부와 실패 이유를 그대로 담음
         IsSuccess = isSuccess;
         FailReason = failReason;
+        Email = email;
+        AccessToken = accessToken;
     }
 
     public static AuthResult Success()
