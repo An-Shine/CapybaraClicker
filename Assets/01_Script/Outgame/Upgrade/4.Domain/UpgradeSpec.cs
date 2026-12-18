@@ -1,7 +1,7 @@
-using System;
+﻿using System;
 using UnityEngine;
 
-// 업그레이드 한 줄의 기획 값, Inspector에서 넣고 코드에서는 읽기만 함
+// 업그레이드 한 줄의 기획 값, 서버에서 받은 값으로 만들고 코드에서는 읽기만 함
 [Serializable]
 public class UpgradeSpec
 {
@@ -26,4 +26,24 @@ public class UpgradeSpec
     public double CostGrowthRate => _costGrowthRate;
     public double EffectPerLevel => _effectPerLevel;
     public int MaxLevel => _maxLevel;
+
+    // 테스트용 빈 생성자
+    public UpgradeSpec()
+    {
+    }
+
+    // 서버에서 받은 값으로 만드는 생성자, 값 검사는 Upgrade 생성자가 맡음
+    public UpgradeSpec(UpgradeType type, string name, string descriptionFormat, CurrencyType costCurrencyType,
+        double baseCost, double costGrowthRate, double effectPerLevel, int maxLevel)
+    {
+        // 받은 값을 그대로 보관
+        _type = type;
+        _name = name;
+        _descriptionFormat = descriptionFormat;
+        _costCurrencyType = costCurrencyType;
+        _baseCost = baseCost;
+        _costGrowthRate = costGrowthRate;
+        _effectPerLevel = effectPerLevel;
+        _maxLevel = maxLevel;
+    }
 }

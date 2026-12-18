@@ -6,8 +6,6 @@ using UnityEngine.SceneManagement;
 // 업그레이드 다섯 종류의 지금 레벨을 들고 레벨 올리기와 저장을 맡는 싱글톤 클래스, 구매는 하지 않음
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
-    [SerializeField] private UpgradeSpecTableSO _specTable;
-
     private readonly Upgrade[] _upgrades = new Upgrade[Enum.GetValues(typeof(UpgradeType)).Length];
     private IUpgradeRepository _repository;
 
@@ -28,12 +26,6 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 
     protected override void OnAwake()
     {
-        // 테이블이 없으면 만들 수 없음
-        if (_specTable == null)
-        {
-            throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았다.");
-        }
-
         // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬을 염
         if (AccountManager.Instance == null || !AccountManager.Instance.IsLoggedIn)
         {
@@ -42,12 +34,19 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return;
         }
 
+        // 로그인때 받아둔 업그레이드표, 없으면 만들수없음
+        IReadOnlyList<UpgradeSpec> specs = PlayerDataManager.Instance.UpgradeSpecs;
+        if (specs == null)
+        {
+            throw new InvalidOperationException("서버에서 받은 업그레이드 표가 없다.");
+        }
+
         // 통합저장소에서 데이터 불러옴
         _repository = PlayerDataManager.Instance.UpgradeRepository;
 
         // 테이블 줄마다 저장된 레벨의 Upgrade를 종류 자리에 넣음
         List<UpgradeType> duplicated = new List<UpgradeType>();
-        foreach (UpgradeSpec spec in _specTable.Specs)
+        foreach (UpgradeSpec spec in specs)
         {
             int index = (int)spec.Type;
             if (index >= 0 && index < _upgrades.Length && _upgrades[index] != null)

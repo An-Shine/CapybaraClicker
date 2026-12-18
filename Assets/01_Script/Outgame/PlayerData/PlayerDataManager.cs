@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using System.Collections.Generic;
 
 // 통합 저장소를 들고 플레이어 데이터 로드와 자동 저장을 맡는 싱글톤 클래스
 public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
@@ -12,18 +13,24 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     private const float AutoSaveInterval = 3f;
 
     private PlayerDataRepository _repository;
+    private IUpgradeSpecRepository _upgradeSpecRepository;
+    private IReadOnlyList<UpgradeSpec> _upgradeSpecs;
 
     // 마지막 자동 저장 확인 뒤 흐른 시간
     private float _elapsed;
 
     public ICurrencyRepository CurrencyRepository => _repository;
     public IUpgradeRepository UpgradeRepository => _repository;
+    public IReadOnlyList<UpgradeSpec> UpgradeSpecs => _upgradeSpecs;
 
     protected override void OnAwake()
     {
         // 씬이 바뀌어도 남도록 루트로 꺼내 파괴 방지
         transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
+
+        // 업그레이드 기획 값 표를 받을 저장소 생성
+        _upgradeSpecRepository = new ServerUpgradeSpecRepository();
     }
 
     private void Update()
@@ -72,6 +79,9 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
             try
             {
                 await _repository.LoadAsync();
+
+                // 게임 씬이 열리기 전에 업그레이드 표도 받아 둠
+                _upgradeSpecs = await _upgradeSpecRepository.LoadAsync();
                 return;
             }
             catch (Exception e) when (retry < RetryDelaySeconds.Length)
